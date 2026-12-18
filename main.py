@@ -218,9 +218,26 @@ SCHEMA_SQL = [
         sub_key TEXT PRIMARY KEY,
         product_id BIGINT NOT NULL
     )""",
+    """CREATE TABLE IF NOT EXISTS customers (
+        id BIGSERIAL PRIMARY KEY,
+        full_name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        phone TEXT NOT NULL DEFAULT '',
+        pw_salt TEXT NOT NULL,
+        pw_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS customer_sessions (
+        token_hash TEXT PRIMARY KEY,
+        customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        expires_at TEXT NOT NULL
+    )""",
 ]
 
-APP_TABLES = ("sellers", "sessions", "products", "images", "category_cover")
+APP_TABLES = (
+    "sellers", "sessions", "products", "images", "category_cover",
+    "customers", "customer_sessions",
+)
 
 
 def init_db():
@@ -322,6 +339,20 @@ def current_seller(authorization: Optional[str] = Header(None)) -> Row:
     return row
 
 
+def current_customer(authorization: Optional[str] = Header(None)) -> Row:
+    token = bearer(authorization)
+    with db() as con:
+        row = con.execute(
+            """SELECT c.*, cs.expires_at
+               FROM customer_sessions cs JOIN customers c ON c.id = cs.customer_id
+               WHERE cs.token_hash = ?""",
+            (sha(token),),
+        ).fetchone()
+    if not row or datetime.fromisoformat(row["expires_at"]) < now():
+        raise HTTPException(401, "Sessiya bitib, yenidən daxil olun")
+    return row
+
+
 def require_admin(request: Request, authorization: Optional[str] = Header(None)):
     if not ADMIN_TOKEN:
         raise HTTPException(503, "Admin girişi söndürülüb: ADMIN_TOKEN təyin edilməyib")
@@ -384,6 +415,18 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     email: str = Field(max_length=120)
     password: str = Field(max_length=100)
+
+
+class CustomerRegisterIn(BaseModel):
+    full_name: str = Field(min_length=2, max_length=80)
+    email: str = Field(max_length=120)
+    phone: str = Field(default="", max_length=30)
+    password: str = Field(max_length=100)
+
+
+class CustomerProfileIn(BaseModel):
+    full_name: str = Field(min_length=2, max_length=80)
+    phone: str = Field(default="", max_length=30)
 
 
 class VarSizeIn(BaseModel):
@@ -795,6 +838,98 @@ def login(data: LoginIn, request: Request):
 
     _FAILS.pop(key, None)
     return {"token": token, "store_name": s["store_name"], "status": s["status"]}
+
+
+# ---------------------------------------------------------------
+# Müştəri (alıcı) hesabı
+# ---------------------------------------------------------------
+@app.post("/api/customers/register")
+def customer_register(data: CustomerRegisterIn, request: Request):
+    email = data.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(400, "E-poçt düzgün deyil")
+    full_name = data.full_name.strip()
+    if len(full_name) < 2:
+        raise HTTPException(400, "Ad və soyad ən azı 2 hərf olmalıdır")
+    phone = clean_phone(data.phone) if data.phone.strip() else ""
+    check_password(data.password)
+
+    # Eyni IP-dən kütləvi qeydiyyatın qarşısını alır (bir proses üçün)
+    key = "creg:" + client_ip(request)
+    check_blocked(key)
+    add_fail(key)
+
+    salt, pw = hash_password(data.password)
+    try:
+        with db() as con:
+            row = con.execute(
+                """INSERT INTO customers (full_name, email, phone, pw_salt, pw_hash, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?) RETURNING id""",
+                (full_name, email, phone, salt, pw, now().isoformat()),
+            ).fetchone()
+            token = secrets.token_urlsafe(32)
+            con.execute(
+                "INSERT INTO customer_sessions (token_hash, customer_id, expires_at) VALUES (?, ?, ?)",
+                (sha(token), row["id"], (now() + timedelta(days=SESSION_DAYS)).isoformat()),
+            )
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(409, "Bu e-poçt artıq qeydiyyatdan keçib")
+    return {"token": token, "full_name": full_name}
+
+
+@app.post("/api/customers/login")
+def customer_login(data: LoginIn, request: Request):
+    email = data.email.strip().lower()
+    key = f"clogin:{client_ip(request)}:{email}"
+    check_blocked(key)
+
+    with db() as con:
+        c = con.execute("SELECT * FROM customers WHERE email = ?", (email,)).fetchone()
+        salt = c["pw_salt"] if c else "00" * 16
+        _, hashed = hash_password(data.password, salt)
+
+        if not c or not hmac.compare_digest(hashed, c["pw_hash"]):
+            add_fail(key)
+            raise HTTPException(401, "E-poçt və ya şifrə yanlışdır")
+
+        token = secrets.token_urlsafe(32)
+        con.execute(
+            "INSERT INTO customer_sessions (token_hash, customer_id, expires_at) VALUES (?, ?, ?)",
+            (sha(token), c["id"], (now() + timedelta(days=SESSION_DAYS)).isoformat()),
+        )
+        con.execute("DELETE FROM customer_sessions WHERE expires_at < ?", (now().isoformat(),))
+
+    _FAILS.pop(key, None)
+    return {"token": token, "full_name": c["full_name"]}
+
+
+@app.post("/api/customer/logout")
+def customer_logout(
+    authorization: Optional[str] = Header(None),
+    c: Row = Depends(current_customer),
+):
+    with db() as con:
+        con.execute("DELETE FROM customer_sessions WHERE token_hash = ?", (sha(bearer(authorization)),))
+    return {"ok": True}
+
+
+@app.get("/api/customer/me")
+def customer_me(c: Row = Depends(current_customer)):
+    return {"id": c["id"], "full_name": c["full_name"], "email": c["email"], "phone": c["phone"]}
+
+
+@app.put("/api/customer/profile")
+def customer_profile(data: CustomerProfileIn, c: Row = Depends(current_customer)):
+    full_name = data.full_name.strip()
+    if len(full_name) < 2:
+        raise HTTPException(400, "Ad və soyad ən azı 2 hərf olmalıdır")
+    phone = clean_phone(data.phone) if data.phone.strip() else ""
+    with db() as con:
+        con.execute(
+            "UPDATE customers SET full_name = ?, phone = ? WHERE id = ?",
+            (full_name, phone, c["id"]),
+        )
+    return {"ok": True, "full_name": full_name, "phone": phone}
 
 
 @app.post("/api/seller/logout")
@@ -1608,6 +1743,11 @@ def admin_page():
 @app.get("/seller-register.html")
 def seller_page():
     return page("seller-register.html")
+
+
+@app.get("/customer.html")
+def customer_page():
+    return page("customer.html")
 
 
 @app.get("/manifest.json", include_in_schema=False)

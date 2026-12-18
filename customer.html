@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ELFA — Hesabım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F8F6F2;--text:#242424;--muted:#777;--line:#EAE7DF;--red:#d22;--green:#263B35}
+body{font-family:'Montserrat',Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+a{text-decoration:none;color:inherit;cursor:pointer}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.nav{width:min(1100px,94%);height:70px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:26px;font-weight:800;letter-spacing:6px}
+.back{font-size:13px;font-weight:700;color:var(--green)}
+.wrap{width:min(460px,94%);margin:40px auto 60px}
+.panel{background:#fff;border-radius:22px;padding:30px;border:1px solid var(--line)}
+.tabs{display:flex;gap:6px;background:#EAE7DF;border-radius:24px;padding:5px;margin-bottom:24px}
+.tab{flex:1;padding:11px;border-radius:20px;background:none;font-size:14px;font-weight:700;color:#777}
+.tab.on{background:var(--green);color:#fff}
+h2{font-size:24px;letter-spacing:-.5px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5}
+label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:#444}
+label i{color:var(--red);font-style:normal}
+.f{margin-bottom:14px}
+input{width:100%;height:46px;border:1px solid #ddd;border-radius:10px;padding:0 14px;background:#fff;color:var(--green);outline:none;font-size:14px}
+input:focus{border-color:var(--green)}
+.hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}
+.btn{width:100%;height:48px;border-radius:24px;background:var(--green);color:#fff;font-weight:700;font-size:14px;margin-top:6px}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green)}
+.msg{font-size:13px;border-radius:10px;padding:10px 12px;margin-bottom:14px;display:none;line-height:1.4}
+.msg.err{display:block;background:#fdeaea;color:#a11}
+.msg.ok{display:block;background:#e8f3ea;color:#1d5a2b}
+.hide{display:none!important}
+.info{display:grid;gap:10px;margin-bottom:18px;font-size:14px}
+.info div{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.info span{color:var(--muted)}
+.info b{text-align:right;word-break:break-word}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="/">ELFA</a>
+    <a class="back" href="/">← Ana səhifə</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Giriş / Qeydiyyat -->
+  <div class="panel" id="authBox">
+    <div class="tabs">
+      <button class="tab on" id="tabLogin" type="button">Giriş</button>
+      <button class="tab" id="tabReg" type="button">Qeydiyyat</button>
+    </div>
+    <div class="msg" id="authMsg"></div>
+
+    <form id="loginForm" novalidate>
+      <h2>Xoş gəldiniz</h2>
+      <p class="sub">Hesabınıza daxil olun.</p>
+      <div class="f"><label>E-poçt <i>*</i></label><input type="email" id="lEmail" autocomplete="email"></div>
+      <div class="f"><label>Şifrə <i>*</i></label><input type="password" id="lPass" autocomplete="current-password"></div>
+      <button class="btn" id="lBtn" type="submit">Daxil ol</button>
+    </form>
+
+    <form id="regForm" class="hide" novalidate>
+      <h2>Hesab yarat</h2>
+      <p class="sub">Alıcı hesabı pulsuzdur.</p>
+      <div class="f"><label>Ad və soyad <i>*</i></label><input type="text" id="rName" maxlength="80" autocomplete="name"></div>
+      <div class="f"><label>E-poçt <i>*</i></label><input type="email" id="rEmail" maxlength="120" autocomplete="email"></div>
+      <div class="f"><label>Telefon (istəyə bağlı)</label><input type="tel" id="rPhone" maxlength="30" placeholder="050 123 45 67" autocomplete="tel"></div>
+      <div class="f"><label>Şifrə <i>*</i></label><input type="password" id="rPass" maxlength="11" autocomplete="new-password">
+        <div class="hint">Düz 11 simvol: 8 rəqəm, 1 böyük hərf, 1 kiçik hərf və 1 simvol (məs: 12345678Aa!)</div></div>
+      <button class="btn" id="rBtn" type="submit">Qeydiyyatdan keç</button>
+    </form>
+  </div>
+
+  <!-- Profil -->
+  <div class="panel hide" id="profileBox">
+    <h2 id="pHello">Hesabım</h2>
+    <p class="sub">Hesab məlumatlarınız.</p>
+    <div class="msg" id="pMsg"></div>
+    <div class="info">
+      <div><span>E-poçt</span><b id="pEmail"></b></div>
+    </div>
+    <form id="profForm" novalidate>
+      <div class="f"><label>Ad və soyad</label><input type="text" id="pName" maxlength="80"></div>
+      <div class="f"><label>Telefon</label><input type="tel" id="pPhone" maxlength="30" placeholder="050 123 45 67"></div>
+      <button class="btn" id="pBtn" type="submit">Yadda saxla</button>
+    </form>
+    <button class="btn ghost" id="logoutBtn" type="button">Çıxış</button>
+  </div>
+</div>
+
+<script>
+const KEY='elfa_customer_token';
+const $=s=>document.querySelector(s);
+const getTok=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const setTok=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch(e){}};
+
+function show(el,type,text){el.className='msg '+type;el.textContent=text}
+function clear(el){el.className='msg';el.textContent=''}
+
+async function api(path,opts={}){
+  const headers={'Content-Type':'application/json'};
+  const t=getTok();
+  if(t&&opts.auth)headers.Authorization='Bearer '+t;
+  const r=await fetch(path,{method:opts.method||'GET',headers,body:opts.body?JSON.stringify(opts.body):undefined});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(j.error||'Xəta baş verdi');e.status=r.status;throw e}
+  return j;
+}
+
+function tab(login){
+  $('#tabLogin').classList.toggle('on',login);
+  $('#tabReg').classList.toggle('on',!login);
+  $('#loginForm').classList.toggle('hide',!login);
+  $('#regForm').classList.toggle('hide',login);
+  clear($('#authMsg'));
+}
+$('#tabLogin').onclick=()=>tab(true);
+$('#tabReg').onclick=()=>tab(false);
+
+function showProfile(me){
+  $('#authBox').classList.add('hide');
+  $('#profileBox').classList.remove('hide');
+  $('#pHello').textContent='Salam, '+me.full_name.split(' ')[0];
+  $('#pEmail').textContent=me.email;
+  $('#pName').value=me.full_name;
+  $('#pPhone').value=me.phone||'';
+}
+function showAuth(){
+  $('#profileBox').classList.add('hide');
+  $('#authBox').classList.remove('hide');
+}
+
+async function loadMe(){
+  if(!getTok()){showAuth();return}
+  try{showProfile(await api('/api/customer/me',{auth:true}))}
+  catch(e){if(e.status===401)setTok('');showAuth()}
+}
+
+$('#loginForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const m=$('#authMsg'),b=$('#lBtn');clear(m);
+  const email=$('#lEmail').value.trim(),password=$('#lPass').value;
+  if(!email||!password){show(m,'err','E-poçt və şifrəni daxil edin');return}
+  b.disabled=true;
+  try{
+    const r=await api('/api/customers/login',{method:'POST',body:{email,password}});
+    setTok(r.token);$('#lPass').value='';await loadMe();
+  }catch(e){show(m,'err',e.message)}
+  b.disabled=false;
+};
+
+$('#regForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const m=$('#authMsg'),b=$('#rBtn');clear(m);
+  const body={full_name:$('#rName').value.trim(),email:$('#rEmail').value.trim(),phone:$('#rPhone').value.trim(),password:$('#rPass').value};
+  if(body.full_name.length<2){show(m,'err','Ad və soyadı daxil edin');return}
+  if(!body.email){show(m,'err','E-poçtu daxil edin');return}
+  b.disabled=true;
+  try{
+    const r=await api('/api/customers/register',{method:'POST',body});
+    setTok(r.token);$('#rPass').value='';await loadMe();
+  }catch(e){show(m,'err',e.message)}
+  b.disabled=false;
+};
+
+$('#profForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const m=$('#pMsg'),b=$('#pBtn');clear(m);
+  b.disabled=true;
+  try{
+    const r=await api('/api/customer/profile',{method:'PUT',auth:true,body:{full_name:$('#pName').value.trim(),phone:$('#pPhone').value.trim()}});
+    $('#pHello').textContent='Salam, '+r.full_name.split(' ')[0];
+    $('#pPhone').value=r.phone||'';
+    show(m,'ok','Yadda saxlanıldı');
+  }catch(e){
+    if(e.status===401){setTok('');showAuth()}
+    show(m,'err',e.message);
+  }
+  b.disabled=false;
+};
+
+$('#logoutBtn').onclick=async()=>{
+  try{await api('/api/customer/logout',{method:'POST',auth:true})}catch(e){}
+  setTok('');showAuth();tab(true);
+};
+
+loadMe();
+</script>
+</body>
+</html>
