@@ -691,7 +691,7 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
       <div class="sug hide" id="sug" role="listbox" aria-label="Axtarış təklifləri"></div>
     </div>
     <div class="nav-actions">
-      <a class="action" id="favBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#263B35" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11.5-8.5 11.5z"/></svg><span>Sevimlilər</span><b class="badge" id="favN"></b></a>
+      <a class="action" id="favBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#263B35" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11.5-8.5 11.5z"/></svg><span>Sevimlilər</span></a>
       <a class="action" href="/customer.html" title="Giriş / Qeydiyyat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#263B35" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg></a>
     </div>
   </div>
@@ -1536,7 +1536,6 @@ $('#cats').addEventListener('click',e=>{
 /* ---------- sevimlilər ---------- */
 function saveFavs(){
   LS.s('elfa_favs',favs);
-  const b=$('#favN');b.textContent=favs.length;b.style.display=favs.length?'block':'none';
 }
 function syncHearts(){
   $$('[data-heart]').forEach(h=>{
