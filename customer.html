@@ -7,7 +7,7 @@
 <title>ELFA — Alıcı hesabı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--green:#0E4B2E;--green2:#14663F;--gold:#E8A917;--gold2:#F6C445;--cream:#FBF6E9;--ink:#0F3D26;--muted:#6B7A70;--line:#E7E0CC;--red:#d22}
@@ -21,6 +21,7 @@ button,input{font:inherit}
 button{cursor:pointer;border:0}
 a{text-decoration:none;color:inherit;cursor:pointer}
 .hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg{display:block}
 
 /* ---------- yuxarı zolaq ---------- */
@@ -38,19 +39,11 @@ svg{display:block}
 .top-right{display:flex;align-items:center}
 
 /* ---------- əsas hissə ---------- */
-.scene{position:relative;isolation:isolate;width:min(100%,max(1040px,calc((100vh - 100px)*1.5676)));margin:14px auto 0;aspect-ratio:1182/754;min-height:660px}
-.scene-bg{position:absolute;inset:0;z-index:-1;background:url(/customer-bg.jpg) 0 0/100% 100% no-repeat;}
-.card-wrap{position:absolute;left:31%;width:36%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
+.scene{position:relative;isolation:isolate;width:min(100%,max(1040px,calc((100vh - 100px)*1.7778)));margin:14px auto 0;aspect-ratio:1344/756;min-height:660px}
+.scene-bg{position:absolute;inset:0;z-index:-1;background:url(/customer-bg.webp) 0 0/100% 100% no-repeat}
+.card-wrap{position:absolute;left:30.5%;width:36%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
 .card-wrap>.card{width:100%;max-width:470px}
-.hero,.m-art{display:none}
-.hero h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;font-weight:800;letter-spacing:-1.2px;color:var(--green)}
-.hero h1 em{font-style:normal;color:var(--gold)}
-.hero .lead{font-size:20px;line-height:1.35;margin:18px 0 26px;color:#26402F;max-width:320px}
-.feat{display:flex;align-items:center;gap:14px;margin-bottom:14px;font-size:15px;line-height:1.3;color:#26402F;max-width:300px}
-.feat i{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid var(--gold2);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(232,169,23,.25)}
-.feat i svg{width:28px;height:28px}
-.script{font-family:'Caveat','Segoe Script',cursive;font-size:34px;font-weight:700;color:var(--green);margin-top:22px;position:relative;display:inline-block}
-.script:after{content:"";position:absolute;left:6px;right:-30px;bottom:-4px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),rgba(232,169,23,0))}
+.m-art{display:none}
 
 /* ---------- kart ---------- */
 .card{background:rgba(255,255,255,.92);border-radius:28px;padding:26px 28px 28px;border:1px solid rgba(232,169,23,.4);box-shadow:0 0 0 6px rgba(246,196,69,.14),0 24px 50px rgba(14,75,46,.14);position:relative;z-index:2}
@@ -97,11 +90,7 @@ label i{color:var(--red);font-style:normal}
   .scene{width:min(1240px,94%);aspect-ratio:auto;min-height:0;display:flex;flex-direction:column;gap:22px;padding:18px 0 40px}
   .card-wrap{position:static;width:100%;padding:0;order:1}
   .card-wrap>.card{max-width:480px;margin:0 auto}
-  .hero{display:block;order:2;text-align:center}
-  .hero .lead,.feat{margin-left:auto;margin-right:auto}
-  .feat{justify-content:flex-start;text-align:left}
-  .script:after{right:0}
-  .m-art{display:block;order:3;width:min(300px,80%);margin:0 auto;border-radius:24px;box-shadow:0 14px 34px rgba(14,75,46,.2)}
+  .m-art{display:block;order:2;width:min(420px,100%);height:auto;margin:0 auto;border-radius:24px;box-shadow:0 14px 34px rgba(14,75,46,.2)}
 }
 @media(max-width:520px){
   .top{padding:8px 10px 8px 12px;gap:6px;width:min(1240px,96%)}
@@ -140,14 +129,7 @@ label i{color:var(--red);font-style:normal}
 
 <main class="scene">
   <div class="scene-bg" aria-hidden="true"></div>
-  <!-- Sol: başlıq -->
-  <section class="hero">
-    <h1>ELFA ilə<br>daha rahat<br><em>alış-veriş!</em></h1>
-    <p class="lead">Azərbaycanın yeni nəsil marketplace-i</p>
-    <div class="feat"><i><svg viewBox="0 0 24 24" fill="#0E4B2E"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5l8-3zm-1.2 13.2l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg></i><span>Təsdiqlənmiş mağazalar</span></div>
-    <div class="feat"><i><svg viewBox="0 0 24 24" fill="none" stroke="#0E4B2E" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5" fill="#0E4B2E"/><rect x="17" y="14" width="4" height="6" rx="1.5" fill="#0E4B2E"/><path d="M19 20c0 1.5-2 2-5 2"/></svg></i><span>Satıcı ilə WhatsApp və zəng</span></div>
-    <div class="script">Hər şey bir platformada!</div>
-  </section>
+  <h1 class="sr">ELFA ilə daha rahat alış-veriş! Azərbaycanın yeni nəsil ticarət platforması</h1>
 
   <!-- Giriş / qeydiyyat kartı (fon şəklinin ortasındakı boş yerdə) -->
   <div class="card-wrap">
@@ -213,7 +195,7 @@ label i{color:var(--red);font-style:normal}
     </div>
   </div>
 
-  <img class="m-art" src="/customer-bg-m.jpg" alt="" loading="lazy">
+  <img class="m-art" src="/customer-bg-m.webp" alt="" loading="lazy">
 </main>
 
 <script>
