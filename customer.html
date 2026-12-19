@@ -42,7 +42,7 @@ svg{display:block}
 .scene{position:relative;isolation:isolate;width:100%;margin:14px 0 0;height:calc(100vh - 98px);min-height:680px}
 .scene-bg{position:fixed;inset:0;z-index:-1;background:url(/customer-bg.webp) center bottom/100% auto no-repeat,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAABCAIAAACuUjyQAAAAeUlEQVR42mWQMQoDQRRCff65/2HTBWY0xZKwSyysFB9y3i+KHmolIRz9qZUqKcmhbXaym3OVpCZJctKjk+ycnWz1JJFaRZIbicIgJGPbY6+Z5WUPgA3Q+3S/3rZ3qIvpl3kAC0STKpWELSrhKQNLXngKGBhqYbg+8QcgMVXjy4Dv0QAAAABJRU5ErkJggg==") center top/100% 100% no-repeat}
 @media(min-aspect-ratio:16/9){.scene-bg{background-size:auto 100%,100% 100%}}
-.card-wrap{position:absolute;left:30.5%;width:36%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
+.card-wrap{position:absolute;left:50%;transform:translateX(-50%);width:36%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
 .card-wrap>.card{width:100%;max-width:470px}
 .m-art{display:none}
 
@@ -89,7 +89,7 @@ label i{color:var(--red);font-style:normal}
   .pills .pill{padding:10px 12px}
   .scene-bg{display:none}
   .scene{width:min(1240px,94%);aspect-ratio:auto;height:auto;min-height:0;display:flex;flex-direction:column;gap:22px;padding:18px 0 40px}
-  .card-wrap{position:static;width:100%;padding:0;order:1}
+  .card-wrap{position:static;transform:none;left:auto;width:100%;padding:0;order:1}
   .card-wrap>.card{max-width:480px;margin:0 auto}
   .m-art{display:block;order:2;width:min(420px,100%);height:auto;margin:0 auto;border-radius:24px;box-shadow:0 14px 34px rgba(14,75,46,.2)}
 }
