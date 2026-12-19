@@ -39,7 +39,7 @@ svg{display:block}
 
 /* ---------- əsas hissə ---------- */
 .scene{position:relative;isolation:isolate;width:min(100%,max(1040px,calc((100vh - 100px)*1.5676)));margin:14px auto 0;aspect-ratio:1182/754;min-height:660px}
-.scene-bg{position:absolute;inset:0;z-index:-1;background:url(/customer-bg.jpg) 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
+.scene-bg{position:absolute;inset:0;z-index:-1;background:url(/customer-bg.jpg) 0 0/100% 100% no-repeat;}
 .card-wrap{position:absolute;left:31%;width:36%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
 .card-wrap>.card{width:100%;max-width:470px}
 .hero,.m-art{display:none}
@@ -86,6 +86,9 @@ label i{color:var(--red);font-style:normal}
 .info span{color:var(--muted)}
 .info b{text-align:right;word-break:break-word}
 
+@media(min-width:901px) and (min-height:780px){
+  html,body{height:100%;overflow:hidden}
+}
 @media(max-width:900px){
   .tag,.brand .sep{display:none}
   .pills .pill.p-home span,.pills .pill.p-buy span,.pills .pill.p-sell span{display:none}
