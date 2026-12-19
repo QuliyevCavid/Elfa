@@ -1750,14 +1750,14 @@ def customer_page():
     return page("customer.html")
 
 
-@app.get("/customer-bg.jpg", include_in_schema=False)
+@app.get("/customer-bg.webp", include_in_schema=False)
 def customer_bg():
-    return asset("customer-bg.jpg", "image/jpeg", {"Cache-Control": "public, max-age=86400"})
+    return asset("customer-bg.webp", "image/webp", {"Cache-Control": "public, max-age=86400"})
 
 
-@app.get("/customer-bg-m.jpg", include_in_schema=False)
+@app.get("/customer-bg-m.webp", include_in_schema=False)
 def customer_bg_m():
-    return asset("customer-bg-m.jpg", "image/jpeg", {"Cache-Control": "public, max-age=86400"})
+    return asset("customer-bg-m.webp", "image/webp", {"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/manifest.json", include_in_schema=False)
