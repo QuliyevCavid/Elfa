@@ -278,7 +278,7 @@ $('#loginForm').onsubmit=async ev=>{
   b.disabled=true;
   try{
     const r=await api('/api/customers/login',{method:'POST',body:{email,password}});
-    setTok(r.token);$('#lPass').value='';await loadMe();
+    setTok(r.token);$('#lPass').value='';location.href='/';
   }catch(e){show(m,'err',e.message)}
   b.disabled=false;
 };
@@ -292,7 +292,7 @@ $('#regForm').onsubmit=async ev=>{
   b.disabled=true;
   try{
     const r=await api('/api/customers/register',{method:'POST',body});
-    setTok(r.token);$('#rPass').value='';await loadMe();
+    setTok(r.token);$('#rPass').value='';location.href='/';
   }catch(e){show(m,'err',e.message)}
   b.disabled=false;
 };
