@@ -166,7 +166,7 @@ label i{color:var(--red);font-style:normal}
           <input type="email" id="rEmail" maxlength="120" autocomplete="email" placeholder="example@mail.com"></div></div>
         <div class="f"><label>Telefon (istəyə bağlı)</label>
           <div class="in"><svg class="ic" viewBox="0 0 24 24" fill="#0E4B2E"><path d="M6.6 3h3l1.4 4-2 1.4a12 12 0 0 0 6.6 6.6L17 13l4 1.4v3A3 3 0 0 1 18 21C10.3 21 3 13.7 3 6a3 3 0 0 1 3.6-3z"/></svg>
-          <input type="tel" id="rPhone" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="tel" placeholder="0501234567"></div></div>
+          <input type="tel" id="rPhone" inputmode="numeric" maxlength="12" autocomplete="tel-national" placeholder="50 123 45 67"></div></div>
         <div class="f"><label>Şifrə <i>*</i></label>
           <div class="in pw"><svg class="ic" viewBox="0 0 24 24" fill="#0E4B2E"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5A1.5 1.5 0 0 1 20 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-8A1.5 1.5 0 0 1 5.5 10H7zm2 0h6V8a3 3 0 0 0-6 0v2z"/></svg>
           <input type="password" id="rPass" maxlength="11" autocomplete="new-password" placeholder="11 simvol">
@@ -190,7 +190,7 @@ label i{color:var(--red);font-style:normal}
           <input type="text" id="pName" maxlength="80"></div></div>
         <div class="f"><label>Telefon</label>
           <div class="in"><svg class="ic" viewBox="0 0 24 24" fill="#0E4B2E"><path d="M6.6 3h3l1.4 4-2 1.4a12 12 0 0 0 6.6 6.6L17 13l4 1.4v3A3 3 0 0 1 18 21C10.3 21 3 13.7 3 6a3 3 0 0 1 3.6-3z"/></svg>
-          <input type="tel" id="pPhone" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="0501234567"></div></div>
+          <input type="tel" id="pPhone" inputmode="numeric" maxlength="12" placeholder="50 123 45 67"></div></div>
         <button class="btn" id="pBtn" type="submit">Yadda saxla</button>
       </form>
       <button class="btn ghost" id="logoutBtn" type="button">Çıxış</button>
@@ -201,7 +201,8 @@ label i{color:var(--red);font-style:normal}
 </main>
 
 <script>
-document.querySelectorAll("#rPhone,#pPhone").forEach(function(i){i.addEventListener("input",function(){var v=i.value.replace(/\D/g,"").slice(0,12);if(v!==i.value)i.value=v})});
+function fmtPhone(v){var d=String(v||"").replace(/\D/g,"");if(d.indexOf("994")===0&&d.length>9)d=d.slice(3);if(d.charAt(0)==="0")d=d.slice(1);d=d.slice(0,9);return [d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(" ")}
+document.querySelectorAll("#rPhone,#pPhone").forEach(function(i){i.addEventListener("input",function(){var f=fmtPhone(i.value);if(f!==i.value)i.value=f})});
 const KEY='elfa_customer_token';
 const $=s=>document.querySelector(s);
 const getTok=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
@@ -254,7 +255,7 @@ function showProfile(me){
   $('#pHello').textContent='Salam, '+me.full_name.split(' ')[0];
   $('#pEmail').textContent=me.email;
   $('#pName').value=me.full_name;
-  $('#pPhone').value=me.phone||'';
+  $('#pPhone').value=fmtPhone(me.phone);
   $('#navLoginTxt').textContent=me.full_name.split(' ')[0];
 }
 function showAuth(){
@@ -304,7 +305,7 @@ $('#profForm').onsubmit=async ev=>{
     const r=await api('/api/customer/profile',{method:'PUT',auth:true,body:{full_name:$('#pName').value.trim(),phone:$('#pPhone').value.trim()}});
     $('#pHello').textContent='Salam, '+r.full_name.split(' ')[0];
     $('#navLoginTxt').textContent=r.full_name.split(' ')[0];
-    $('#pPhone').value=r.phone||'';
+    $('#pPhone').value=fmtPhone(r.phone);
     show(m,'ok','Yadda saxlanıldı');
   }catch(e){
     if(e.status===401){setTok('');showAuth()}
