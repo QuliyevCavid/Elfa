@@ -12,7 +12,7 @@
 :root{--bg:#F7F0DF;--text:#242424;--muted:#777;--line:#E4DCC0;--red:#d22;--sand:#EFE3C6;
   /* əlavə rəng paleti */
   --navy:#000352;--forest:#3B6633;--orange:#FF6700;--gold:#FFD700;--metal:#D4AF37;--mint:#1CFFC7}
-body{font-family:'Montserrat',Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+body{font-family:'Montserrat',Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0}
 a{text-decoration:none;color:inherit;cursor:pointer}
@@ -85,7 +85,7 @@ input:focus,select:focus,textarea:focus{border-color:#434B27}
 .chips input{position:absolute;opacity:0;width:0;height:0}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#434B27;color:#fff;padding:11px 20px;border-radius:24px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
-footer{background:#434B27;color:#aaa;padding:30px 0;text-align:center;font-size:12px}
+footer{background:#434B27;color:#aaa;padding:30px 0;text-align:center;font-size:12px;margin-top:auto}
 
 /* ikonlu sahələr */
 .ic{position:relative}
