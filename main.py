@@ -516,6 +516,14 @@ def fold(s) -> str:
     return (s or "").strip().translate(_AZ).casefold()
 
 
+def city_match(city: Optional[str], text: Optional[str]) -> bool:
+    """Şəhər süzgəci: mağazanın yazdığı şəhərdə ('Bakı şəhəri', 'Bakı, Nizami küç. 12') seçilən şəhər sözü başlayırsa."""
+    c = fold(city)
+    if not c:
+        return True
+    return re.search(r"(?<![a-z0-9])" + re.escape(c), fold(text)) is not None
+
+
 def multi(v) -> list:
     """Filtrdə bir neçə dəyər: 'Qara|Ağ' -> ['qara', 'ag']"""
     return [fold(x) for x in (v or "").split("|") if x.strip()]
@@ -1476,6 +1484,7 @@ def public_products(
     subcategory: Optional[str] = None,
     home: Optional[bool] = None,
     sale: Optional[bool] = None,
+    city: Optional[str] = None,
     sort: Optional[str] = None,
     limit: int = Query(100, ge=1, le=200),
     offset: int = Query(0, ge=0),
@@ -1489,6 +1498,8 @@ def public_products(
         if home and not (r["on_home"] or r["store_home_all"]):
             continue
         if sale and not (r["old_price"] and r["old_price"] > r["price"]):
+            continue
+        if city and not city_match(city, r["store_city"]):
             continue
         if category and fold(r["category"]) not in multi(category):
             continue
@@ -1625,9 +1636,10 @@ def public_product(pid: int):
 # İctimai mağazalar
 # ---------------------------------------------------------------
 @app.get("/api/stores")
-def public_stores():
+def public_stores(city: Optional[str] = None):
     with db() as con:
         stores = con.execute("SELECT * FROM sellers WHERE status = 'approved'").fetchall()
+        stores = [s for s in stores if city_match(city, s["city"])]
         counts = {
             r["seller_id"]: r["n"]
             for r in con.execute("SELECT seller_id, COUNT(*) AS n FROM products GROUP BY seller_id")
