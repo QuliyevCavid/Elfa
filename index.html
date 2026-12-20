@@ -700,7 +700,7 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
     <div class="nav-actions">
       <a class="action" id="favBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#434B27" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11.5-8.5 11.5z"/></svg><span>Sevimlilər</span></a>
       <a class="action" id="acctBtn" href="/customer.html" title="Giriş / Qeydiyyat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#434B27" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg><span id="acctName"></span></a>
-      <div class="acct-menu hide" id="acctMenu" role="menu"><div class="who"><b id="acctWho"></b><span id="acctMail"></span></div><a href="/customer.html" role="menuitem">Hesabım</a><button type="button" id="acctFav" role="menuitem">Sevimlilər</button><button type="button" id="acctOut" role="menuitem">Çıxış</button></div>
+      <div class="acct-menu hide" id="acctMenu" role="menu"><div class="who"><b id="acctWho"></b><span id="acctMail"></span></div><a href="/customer.html" role="menuitem">Hesabım</a><button type="button" id="acctOut" role="menuitem">Çıxış</button></div>
     </div>
   </div>
 </header>
@@ -1594,7 +1594,6 @@ $('#acctBtn').addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{if(!e.target.closest('#acctMenu'))$('#acctMenu').classList.add('hide')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#acctMenu').classList.add('hide')});
-$('#acctFav').onclick=()=>{$('#acctMenu').classList.add('hide');$('#favBtn').click()};
 $('#acctOut').onclick=async()=>{
   $('#acctMenu').classList.add('hide');
   try{await custApi('/api/customer/logout','POST')}catch(e){}
