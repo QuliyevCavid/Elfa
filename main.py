@@ -560,10 +560,10 @@ def clean_phone(value: str) -> str:
 
 
 def check_password(pw: str):
-    """Düz 11 simvol: 8 rəqəm + 1 böyük hərf + 1 kiçik hərf + 1 simvol (boşluq olmaz)."""
+    """Minimum 11 simvol: 8 rəqəm + 1 böyük hərf + 1 kiçik hərf + 1 simvol (boşluq olmaz)."""
     digits = sum(c in "0123456789" for c in pw)
     ok = (
-        len(pw) == 11
+        len(pw) >= 11
         and not any(c.isspace() for c in pw)
         and digits >= 8
         and any(c.isupper() for c in pw)
@@ -573,7 +573,7 @@ def check_password(pw: str):
     if not ok:
         raise HTTPException(
             400,
-            "Şifrə düz 11 simvol olmalıdır: 8 rəqəm, 1 böyük hərf, 1 kiçik hərf və 1 simvol (məs: 12345678Aa!)",
+            "Şifrə minimum 11 simvol olmalıdır: 8 rəqəm, 1 böyük hərf, 1 kiçik hərf və 1 simvol (məs: 12345678Aa!)",
         )
 
 
