@@ -316,7 +316,8 @@ $('#profForm').onsubmit=async ev=>{
 
 $('#logoutBtn').onclick=async()=>{
   try{await api('/api/customer/logout',{method:'POST',auth:true})}catch(e){}
-  setTok('');showAuth();tab(true);
+  setTok('');try{localStorage.removeItem('elfa_favs');localStorage.removeItem('elfa_favs_uid')}catch(e){}
+  showAuth();tab(true);
 };
 
 if(location.hash==='#register')tab(false);

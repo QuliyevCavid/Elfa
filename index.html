@@ -45,6 +45,8 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .search>button{position:absolute;right:4px;top:4px;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
 .nav-actions{display:flex;align-items:center;gap:22px}
 .action{font-size:11.5px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:7px;position:relative}
+#acctName:empty{display:none}
+.action.in::after{content:"";position:absolute;top:-3px;left:12px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-sizing:content-box}
 .badge{background:var(--brick);color:#fff;border-radius:10px;font-size:9px;padding:2px 6px;display:none;font-weight:700}
 
 .categories{background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:15}
@@ -692,7 +694,7 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
     </div>
     <div class="nav-actions">
       <a class="action" id="favBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#434B27" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11.5-8.5 11.5z"/></svg><span>Sevimlilər</span></a>
-      <a class="action" href="/customer.html" title="Giriş / Qeydiyyat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#434B27" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg></a>
+      <a class="action" id="acctBtn" href="/customer.html" title="Giriş / Qeydiyyat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#434B27" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg><span id="acctName"></span></a>
     </div>
   </div>
 </header>
@@ -1550,8 +1552,45 @@ function toggleFav(id){
   if(favs.includes(id)){favs=favs.filter(x=>x!==id);toast('Sevimlilərdən çıxarıldı')}
   else{favs.push(id);toast('Sevimlilərə əlavə olundu')}
   saveFavs();syncHearts();
+  /* giriş edilibsə sevimlilər müştərinin hesabında da saxlanılır */
+  if(CUST){
+    const add=favs.includes(id);
+    custApi(add?'/api/customer/favorites':'/api/customer/favorites/'+encodeURIComponent(id),add?'POST':'DELETE',add?{ids:[id]}:undefined).catch(()=>{});
+  }
 }
 saveFavs();
+
+/* ---------- müştəri hesabı: giriş vəziyyəti və sevimlilərin hesabla sinxronu ---------- */
+const CKEY='elfa_customer_token';
+let CUST=null;
+const custTok=()=>{try{return localStorage.getItem(CKEY)||''}catch(e){return ''}};
+async function custApi(path,method,body){
+  const t=custTok();if(!t)throw new Error('no-token');
+  const r=await fetch(path,{method:method||'GET',headers:Object.assign({Authorization:'Bearer '+t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+  if(r.status===401){try{localStorage.removeItem(CKEY)}catch(e){}CUST=null;renderAcct();throw new Error('401')}
+  if(!r.ok)throw new Error('http '+r.status);
+  return r.json();
+}
+function renderAcct(){
+  const a=$('#acctBtn');if(!a)return;
+  a.classList.toggle('in',!!CUST);
+  $('#acctName').textContent=CUST?String(CUST.full_name||'').trim().split(/\s+/)[0]:'';
+  a.title=CUST?(CUST.full_name+' — hesabım'):'Giriş / Qeydiyyat';
+}
+async function initAccount(){
+  if(!custTok()){renderAcct();return}
+  try{
+    CUST=await custApi('/api/customer/me');
+    renderAcct();
+    const uid=String(CUST.id);
+    const owner=LS.g('elfa_favs_uid','');
+    if(owner&&owner!==uid)favs=[]; /* başqa hesabın qalığı bu hesaba qarışmasın */
+    LS.s('elfa_favs_uid',uid);
+    const r=await custApi('/api/customer/favorites','POST',{ids:favs});
+    favs=(r.ids||[]).map(String);saveFavs();syncHearts();
+  }catch(e){}
+}
+initAccount();
 
 /* ---------- pəncərələr (bağlamaq: ✕, Esc, kənara basmaq və ya brauzerin Geri düyməsi) ---------- */
 let stack=[];

@@ -232,11 +232,17 @@ SCHEMA_SQL = [
         customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
         expires_at TEXT NOT NULL
     )""",
+    """CREATE TABLE IF NOT EXISTS customer_favorites (
+        customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (customer_id, product_id)
+    )""",
 ]
 
 APP_TABLES = (
     "sellers", "sessions", "products", "images", "category_cover",
-    "customers", "customer_sessions",
+    "customers", "customer_sessions", "customer_favorites",
 )
 
 
@@ -422,6 +428,10 @@ class CustomerRegisterIn(BaseModel):
     email: str = Field(max_length=120)
     phone: str = Field(default="", max_length=30)
     password: str = Field(max_length=100)
+
+
+class FavoritesIn(BaseModel):
+    ids: List[str] = Field(default_factory=list, max_length=500)
 
 
 class CustomerProfileIn(BaseModel):
@@ -930,6 +940,52 @@ def customer_profile(data: CustomerProfileIn, c: Row = Depends(current_customer)
             (full_name, phone, c["id"]),
         )
     return {"ok": True, "full_name": full_name, "phone": phone}
+
+
+def favorite_ids(con, customer_id: int) -> List[str]:
+    rows = con.execute(
+        """SELECT f.product_id
+           FROM customer_favorites f
+           JOIN products p ON p.id = f.product_id
+           JOIN sellers s ON s.id = p.seller_id
+           WHERE f.customer_id = ? AND s.status = 'approved'
+           ORDER BY f.created_at, f.product_id""",
+        (customer_id,),
+    ).fetchall()
+    return [str(r["product_id"]) for r in rows]
+
+
+@app.get("/api/customer/favorites")
+def customer_favorites(c: Row = Depends(current_customer)):
+    with db() as con:
+        return {"ids": favorite_ids(con, c["id"])}
+
+
+@app.post("/api/customer/favorites")
+def customer_favorites_add(data: FavoritesIn, c: Row = Depends(current_customer)):
+    """Verilən məhsulları sevimlilərə əlavə edir (olanlar təkrarlanmır) və tam siyahını qaytarır."""
+    with db() as con:
+        for raw in data.ids:
+            pid = raw.strip()
+            if not pid.isdigit() or len(pid) > 18:
+                continue
+            con.execute(
+                """INSERT INTO customer_favorites (customer_id, product_id, created_at)
+                   SELECT ?, id, ? FROM products WHERE id = ?
+                   ON CONFLICT DO NOTHING""",
+                (c["id"], now().isoformat(), int(pid)),
+            )
+        return {"ids": favorite_ids(con, c["id"])}
+
+
+@app.delete("/api/customer/favorites/{pid}")
+def customer_favorites_remove(pid: int, c: Row = Depends(current_customer)):
+    with db() as con:
+        con.execute(
+            "DELETE FROM customer_favorites WHERE customer_id = ? AND product_id = ?",
+            (c["id"], pid),
+        )
+        return {"ids": favorite_ids(con, c["id"])}
 
 
 @app.post("/api/seller/logout")
