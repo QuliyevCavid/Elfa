@@ -319,6 +319,8 @@ footer{margin-top:56px;background:var(--brand);color:#fff;padding:40px 0}
 .pd-spec b{font-size:12.5px;font-weight:700;overflow-wrap:anywhere}
 .pd-store{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:20px 0 0;cursor:pointer;transition:.15s}
 .pd-store:hover{border-color:var(--brand);background:var(--bg)}
+.pd-store .av.has-logo{background:#fff;border:1px solid var(--line);overflow:hidden}
+.pd-store .av img{width:100%;height:100%;object-fit:cover}
 .pd-store .av{width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
 .pd-store div+div{flex:1;min-width:0}
 .pd-store b{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1793,7 +1795,7 @@ function productView(id){
         '<span class="pd-stock'+(inStock?'':' out')+'" id="pdStock">'+(inStock?'Stokda var • '+esc(p.stock)+' ədəd':'Stokda yoxdur')+'</span>'+((hasVar||hasSzStock||p.color||(p.sizes||[]).length)?'<div class="pd-var" id="pdVar"></div>':'')+
         (p.description?'<p class="pd-desc">'+esc(p.description)+'</p>':'')+
         (rows.length?'<div class="pd-specs">'+rows.map(r=>'<div class="pd-spec"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div>':'')+
-        '<div class="pd-store" data-store="'+esc(p.store_id)+'"><div class="av">'+esc(initials(p.store_name))+'</div><div><b>'+esc(p.store_name)+'</b><small>'+esc(p.store_city||'Mağazaya bax')+'</small></div><i>›</i></div>'+
+        '<div class="pd-store" data-store="'+esc(p.store_id)+'">'+storeAv(p)+'<div><b>'+esc(p.store_name)+'</b><small>'+esc(p.store_city||'Mağazaya bax')+'</small></div><i>›</i></div>'+
         '<div class="pd-cta">'+contactHtml(p)+'<button class="btn out'+(fav?' on':'')+'" id="favInDetail">'+favLabel(fav)+'</button><button class="btn out" type="button" data-share="p:'+esc(p.id)+'">'+ICON_SHARE+'<span>Paylaş</span></button></div>'+
       '</div></div><div id="pdMore"></div></div>'+stickyBar(p)+PFOOT,
       bind(){
@@ -1842,6 +1844,10 @@ function productView(id){
 
 /* ---------- mağazalar ---------- */
 function initials(n){return String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+function storeAv(p){
+  const u=safeUrl(p.store_logo_url),t=initials(p.store_name);
+  return u?'<div class="av has-logo"><img src="'+esc(u)+'" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.t))" data-t="'+esc(t)+'"></div>':'<div class="av">'+esc(t)+'</div>';
+}
 function logoHtml(s){
   const u=safeUrl(s.logo_url);
   return '<div class="store-logo">'+(u?'<img src="'+esc(u)+'" alt="" onerror="this.remove()">':esc(initials(s.store_name)))+'</div>';

@@ -1274,6 +1274,7 @@ def public_product_dict(r: Row) -> dict:
     data["store_id"] = r["seller_id"]
     data["store_city"] = r["store_city"]
     data["store_category"] = r["store_category"]
+    data["store_logo_url"] = r["store_logo"]
     data["store_phone"] = r["store_phone"]
     # Mağazanın WhatsApp nömrəsi yoxdursa, telefon nömrəsi ilə WhatsApp linki düzəlir
     data["store_whatsapp_url"] = wa_url(r["store_whatsapp"] or r["store_phone"])
@@ -1395,7 +1396,8 @@ def approved_rows(con, store_id: Optional[int] = None, product_id: Optional[int]
                     s.category AS store_category,
                     s.city AS store_city,
                     s.phone AS store_phone,
-                    s.whatsapp AS store_whatsapp
+                    s.whatsapp AS store_whatsapp,
+                    s.logo_url AS store_logo
              FROM products p
              JOIN sellers s ON s.id = p.seller_id
              WHERE s.status = 'approved'"""
