@@ -569,6 +569,7 @@ $('#prWa').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\
 /* ---------- Naviqasiya və modal ---------- */
 const VIEWS=['secHome','secProd','secProf'];
 function view(id){
+  try{sessionStorage.setItem('elfa_seller_sec',id)}catch(e){}
   VIEWS.forEach(x=>$('#'+x).classList.toggle('hide',x!==id));
   document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
   window.scrollTo({top:0,behavior:'smooth'});
@@ -677,6 +678,7 @@ $('#logout').onclick=async()=>{
   const s=session();
   try{if(s) await fetch('/api/seller/logout',{method:'POST',headers:auth()})}catch{}
   LS.s('elfa_seller_session',null);
+  try{sessionStorage.removeItem('elfa_seller_sec')}catch(e){}
   resetForm();closeM();
   show('loginView');toast('Çıxış edildi');
 };
@@ -694,7 +696,9 @@ async function openDash(){
   const s=session();
   if(!s) return show('loginView');
   show('dashView');
-  view('secHome');
+  let sec='secHome';
+  try{const v=sessionStorage.getItem('elfa_seller_sec');if(VIEWS.includes(v))sec=v}catch(e){}
+  view(sec);
   setName(s.store_name);
   let st=s.status||'pending';
   try{

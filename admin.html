@@ -196,6 +196,7 @@ function showDashboard(){
 function clearSession(){
  state.token='';state.sellers=[];state.products=[];
  sessionStorage.removeItem('elfa_adm');
+ sessionStorage.removeItem('elfa_adm_tab');
 }
 
 async function api(path,options={}){
@@ -401,12 +402,14 @@ document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click'
  state.status=b.dataset.status;
  renderSellers();
 }));
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
- state.tab=b.dataset.tab;
- document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
- $('#sellerPanel').classList.toggle('hide',state.tab!=='sellers');
- $('#productPanel').classList.toggle('hide',state.tab!=='products');
-}));
+function setTab(t){
+ state.tab=t;
+ try{sessionStorage.setItem('elfa_adm_tab',t)}catch(e){}
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
+ $('#sellerPanel').classList.toggle('hide',t!=='sellers');
+ $('#productPanel').classList.toggle('hide',t!=='products');
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 ['sellerSearch','categoryFilter','sellerSort'].forEach(id=>$('#'+id).addEventListener(id==='sellerSearch'?'input':'change',renderSellers));
 ['productSearch','productStoreFilter','productSort'].forEach(id=>$('#'+id).addEventListener(id==='productSearch'?'input':'change',renderProducts));
 $('#sellerList').addEventListener('click',e=>{
@@ -426,7 +429,9 @@ $('#productList').addEventListener('click',e=>{
 
 /* Səhifəni yeniləyəndə sessiyanı bərpa et */
 if(state.token){
- loadAll().then(showDashboard).catch(()=>{clearSession();showLogin()});
+ let t='sellers';
+ try{const v=sessionStorage.getItem('elfa_adm_tab');if(v==='sellers'||v==='products')t=v}catch(e){}
+ loadAll().then(()=>{showDashboard();setTab(t)}).catch(()=>{clearSession();showLogin()});
 }
 </script>
 </body>
