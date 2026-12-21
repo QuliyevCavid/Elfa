@@ -1,0 +1,25 @@
+{
+  "name": "ELFA — Alış-verişin yeni üzü",
+  "short_name": "ELFA",
+  "description": "ELFA marketplace: təsdiqlənmiş mağazaların məhsulları, endirimlər və satıcı ilə birbaşa əlaqə.",
+  "lang": "az",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F0DF",
+  "theme_color": "#434B27",
+  "categories": ["shopping"],
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Satıcı ol", "url": "/seller-register.html", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Hesabım", "url": "/customer.html", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
