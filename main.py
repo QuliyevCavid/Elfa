@@ -1845,6 +1845,18 @@ def elfa_logo():
     return asset("elfa-logo.svg", "image/svg+xml", {"Cache-Control": "public, max-age=86400"})
 
 
+@app.get("/splash.js", include_in_schema=False)
+def splash_js():
+    return asset("splash.js", "application/javascript", {"Cache-Control": "no-cache"})
+
+
+@app.get("/splash/{name}", include_in_schema=False)
+def splash_img(name: str):
+    if not re.fullmatch(r"splash-\d{3,4}x\d{3,4}\.png", name):
+        raise HTTPException(404, "Fayl tapılmadı")
+    return asset("splash/" + name, "image/png", {"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/manifest.json", include_in_schema=False)
 def manifest():
     return asset("manifest.json", "application/manifest+json")
