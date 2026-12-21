@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0E4B2E">
+<meta name="theme-color" content="#434B27">
 <title>ELFA — Alıcı hesabı</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="/elfa-logo.svg">
@@ -122,22 +122,21 @@ label i{color:var(--red);font-style:normal}
   .m-art{display:block;width:100%;height:auto;aspect-ratio:853/792;margin:calc(var(--w)*.01) 0 0;border:0;border-radius:0;box-shadow:none;-webkit-mask-image:linear-gradient(transparent,#000 5%);mask-image:linear-gradient(transparent,#000 5%)}
 }
 
-/* ---------- KOMPÜTER: index.html ilə eyni rənglər ---------- */
-@media(min-width:901px){
-  :root{--green:#434B27;--green2:#566033;--gold:#E0AD3C;--gold2:#E9C265;--cream:#F7F0DF;--ink:#242424;--muted:#857A5E;--line:#E4DCC0}
-  body{background:var(--cream)}
-  [fill="#0E4B2E"]{fill:var(--green)}
-  [stroke="#0E4B2E"]{stroke:var(--green)}
-  .tabs{background:var(--soft,#E4DCC0)}
-  .tab{color:#6b6548}
-  .in input{background:#FBF7EA;border-color:var(--line)}
-  .top{border-color:rgba(224,173,60,.3)}
-}
+/* ---------- index.html ilə eyni rənglər (kompüter və telefon) ---------- */
+:root{--green:#434B27;--green2:#566033;--gold:#E0AD3C;--gold2:#E9C265;--cream:#F7F0DF;--ink:#242424;--muted:#857A5E;--line:#E4DCC0}
+[fill="#0E4B2E"]{fill:var(--green)}
+[stroke="#0E4B2E"]{stroke:var(--green)}
+.tabs{background:#E4DCC0}
+.tab{color:#6b6548}
+.in input{background:#FBF7EA;border-color:var(--line)}
+.top{border-color:rgba(224,173,60,.3)}
+@media(min-width:901px){body{background:var(--cream)}}
+@media(max-width:900px){body{background:linear-gradient(180deg,#FAF3E0 0%,#F7F0DF 50%,#F2E8CC 100%)}}
 </style>
 </head>
 <body>
 
-<img class="m-top" src="/customer-m-top.webp" alt="" width="853" height="372" decoding="async" aria-hidden="true">
+<img class="m-top" src="/customer-m-top.webp?v=3" alt="" width="853" height="372" decoding="async" aria-hidden="true">
 
 <!-- Yuxarı naviqasiya -->
 <header class="top">
@@ -223,7 +222,7 @@ label i{color:var(--red);font-style:normal}
     </div>
   </div>
 
-  <img class="m-art" src="/customer-m-bottom.webp" alt="ELFA ilə daha rahat alış-veriş! Hər şey bir platformada" width="853" height="792" decoding="async">
+  <img class="m-art" src="/customer-m-bottom.webp?v=3" alt="ELFA ilə daha rahat alış-veriş! Hər şey bir platformada" width="853" height="792" decoding="async">
 </main>
 
 <script>
