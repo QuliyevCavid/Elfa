@@ -1840,6 +1840,11 @@ def customer_m_bottom():
     return asset("customer-m-bottom.webp", "image/webp", {"Cache-Control": "public, max-age=86400"})
 
 
+@app.get("/elfa-logo.svg", include_in_schema=False)
+def elfa_logo():
+    return asset("elfa-logo.svg", "image/svg+xml", {"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/manifest.json", include_in_schema=False)
 def manifest():
     return asset("manifest.json", "application/manifest+json")
