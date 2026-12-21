@@ -47,7 +47,7 @@ svg{display:block}
 
 /* ---------- əsas hissə ---------- */
 .scene{position:relative;isolation:isolate;width:100%;margin:14px 0 0;height:calc(100vh - 98px);min-height:680px}
-.scene-bg{position:fixed;inset:0;z-index:-1;background:url(/customer-bg.webp?v=2) center bottom/100% auto no-repeat,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAABCAIAAACuUjyQAAAAeUlEQVR42mWQMQoDQRRCff65/2HTBWY0xZKwSyysFB9y3i+KHmolIRz9qZUqKcmhbXaym3OVpCZJctKjk+ycnWz1JJFaRZIbicIgJGPbY6+Z5WUPgA3Q+3S/3rZ3qIvpl3kAC0STKpWELSrhKQNLXngKGBhqYbg+8QcgMVXjy4Dv0QAAAABJRU5ErkJggg==") center top/100% 100% no-repeat}
+.scene-bg{position:fixed;inset:0;z-index:-1;background:url(/customer-bg.webp?v=3) center bottom/100% auto no-repeat,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAABCAIAAACuUjyQAAAAeUlEQVR42mWQMQoDQRRCff65/2HTBWY0xZKwSyysFB9y3i+KHmolIRz9qZUqKcmhbXaym3OVpCZJctKjk+ycnWz1JJFaRZIbicIgJGPbY6+Z5WUPgA3Q+3S/3rZ3qIvpl3kAC0STKpWELSrhKQNLXngKGBhqYbg+8QcgMVXjy4Dv0QAAAABJRU5ErkJggg==") center top/100% 100% no-repeat}
 @media(min-aspect-ratio:16/9){.scene-bg{background-size:auto 100%,100% 100%}}
 .card-wrap{position:absolute;left:50%;transform:translateX(-50%);width:36%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
 .card-wrap>.card{width:100%;max-width:470px}
@@ -120,6 +120,18 @@ label i{color:var(--red);font-style:normal}
   .btn{border-radius:16px;height:54px}
   /* aşağı bəzək: başlıq, telefon, çanta */
   .m-art{display:block;width:100%;height:auto;aspect-ratio:853/792;margin:calc(var(--w)*.01) 0 0;border:0;border-radius:0;box-shadow:none;-webkit-mask-image:linear-gradient(transparent,#000 5%);mask-image:linear-gradient(transparent,#000 5%)}
+}
+
+/* ---------- KOMPÜTER: index.html ilə eyni rənglər ---------- */
+@media(min-width:901px){
+  :root{--green:#434B27;--green2:#566033;--gold:#E0AD3C;--gold2:#E9C265;--cream:#F7F0DF;--ink:#242424;--muted:#857A5E;--line:#E4DCC0}
+  body{background:var(--cream)}
+  [fill="#0E4B2E"]{fill:var(--green)}
+  [stroke="#0E4B2E"]{stroke:var(--green)}
+  .tabs{background:var(--soft,#E4DCC0)}
+  .tab{color:#6b6548}
+  .in input{background:#FBF7EA;border-color:var(--line)}
+  .top{border-color:rgba(224,173,60,.3)}
 }
 </style>
 </head>
