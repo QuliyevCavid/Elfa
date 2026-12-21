@@ -50,7 +50,7 @@ svg{display:block}
 @media(min-aspect-ratio:16/9){.scene-bg{background-size:auto 100%,100% 100%}}
 .card-wrap{position:absolute;left:50%;transform:translateX(-50%);width:36%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
 .card-wrap>.card{width:100%;max-width:470px}
-.m-art{display:none}
+.m-art,.m-top{display:none}
 
 /* ---------- kart ---------- */
 .card{background:rgba(255,255,255,.92);border-radius:28px;padding:26px 28px 28px;border:1px solid rgba(232,169,23,.4);box-shadow:0 0 0 6px rgba(246,196,69,.14),0 24px 50px rgba(14,75,46,.14);position:relative;z-index:2}
@@ -89,29 +89,42 @@ label i{color:var(--red);font-style:normal}
 @media(min-width:901px) and (min-height:780px){
   html,body{height:100%;overflow:hidden}
 }
+/* ---------- TELEFON dizaynı (şəkil maketinə uyğun) ---------- */
 @media(max-width:900px){
-  .tag,.brand .sep{display:none}
-  .pills .pill.p-home span,.pills .pill.p-buy span,.pills .pill.p-sell span{display:none}
-  .pills .pill{padding:10px 12px}
+  :root{--w:min(100vw,560px)}
+  body{position:relative;display:flow-root;background:linear-gradient(180deg,#FDF1D2 0%,#FBF3DC 45%,#F6EBC9 100%)}
+  /* yuxarı bəzək: yaşıl-qızılı lent, çanta */
+  .m-top{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--w);height:auto;aspect-ratio:853/372;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+  /* yuvarlaq naviqasiya: loqo + 4 dairəvi ikon */
+  .top{width:calc(var(--w)*.91);margin:calc(var(--w)*.049) auto 0;min-height:calc(var(--w)*.144);padding:0 calc(var(--w)*.025) 0 calc(var(--w)*.035);gap:calc(var(--w)*.012);background:rgba(255,255,255,.97);backdrop-filter:none;border:0;border-radius:999px;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 22px rgba(246,196,69,.55),0 10px 24px rgba(14,75,46,.16)}
+  .tag{display:none}
+  .brand{gap:calc(var(--w)*.02)}
+  .brand svg{width:calc(var(--w)*.075);height:auto}
+  .brand .name{font-size:calc(var(--w)*.065);letter-spacing:.5px}
+  .brand .sep{display:block;height:calc(var(--w)*.06);margin:0 calc(var(--w)*.012) 0 calc(var(--w)*.008)}
+  .pills{margin:0 0 0 auto;gap:calc(var(--w)*.012)}
+  .pill{position:relative;width:calc(var(--w)*.1);height:calc(var(--w)*.1);padding:0;justify-content:center;border:0;border-radius:50%;box-shadow:0 3px 10px rgba(14,75,46,.2)}
+  .pill span{display:none}
+  .pill svg{width:46%;height:46%}
+  .pill.on{border:0}
+  .pill.on::after{content:"";position:absolute;left:24%;right:24%;bottom:calc(var(--w)*-.027);height:3px;border-radius:3px;background:var(--gold)}
+  /* orta hissə */
   .scene-bg{display:none}
-  .scene{width:min(1240px,94%);margin:14px auto 0;aspect-ratio:auto;height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:16px;padding:10px 0 calc(32px + env(safe-area-inset-bottom))}
-  .card-wrap{position:static;transform:none;left:auto;width:100%;padding:0;order:1}
-  .card-wrap>.card{max-width:480px;margin:0 auto}
-  .m-art{display:block;order:2;width:100%;max-width:480px;height:auto;margin:0 auto;border-radius:28px;border:1px solid rgba(232,169,23,.4);box-shadow:0 0 0 6px rgba(246,196,69,.14),0 18px 40px rgba(14,75,46,.16)}
-}
-@media(max-width:520px){
-  .top{padding:8px 10px 8px 12px;gap:6px;width:min(1240px,96%)}
-  .brand{gap:6px}
-  .brand svg{width:34px;height:34px}
-  .brand .name{font-size:20px;letter-spacing:.5px}
-  .pills{gap:6px}
-  .pill{padding:9px 10px}
-  .top-right .pill span{display:none}
-  .card{padding:20px 18px 22px}
+  .scene{position:relative;z-index:1;width:var(--w);margin:0 auto;aspect-ratio:auto;height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:0 0 env(safe-area-inset-bottom)}
+  .card-wrap{position:static;transform:none;left:auto;width:87.4%;padding:0;margin-top:calc(var(--w)*.25)}
+  .card-wrap>.card{max-width:none;margin:0 auto}
+  .card{border-radius:30px;padding:20px 20px 24px;box-shadow:0 0 0 5px rgba(246,196,69,.16),0 18px 40px rgba(14,75,46,.14)}
+  .tabs{background:#F4EBD3}
+  .in input{border-radius:16px;background:#FBF4DF;border-color:#EFE3C0}
+  .btn{border-radius:16px;height:54px}
+  /* aşağı bəzək: başlıq, telefon, çanta */
+  .m-art{display:block;width:100%;height:auto;aspect-ratio:853/792;margin:calc(var(--w)*.01) 0 0;border:0;border-radius:0;box-shadow:none;-webkit-mask-image:linear-gradient(transparent,#000 5%);mask-image:linear-gradient(transparent,#000 5%)}
 }
 </style>
 </head>
 <body>
+
+<img class="m-top" src="/customer-m-top.webp" alt="" width="853" height="372" decoding="async" aria-hidden="true">
 
 <!-- Yuxarı naviqasiya -->
 <header class="top">
@@ -125,12 +138,12 @@ label i{color:var(--red);font-style:normal}
     <span class="name">ELFA</span><span class="sep"></span><span class="tag">Alış-verişin yeni üzü</span>
   </a>
   <nav class="pills">
-    <a class="pill p-home" href="/"><svg viewBox="0 0 24 24" fill="#0E4B2E"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/></svg><span>Ana səhifə</span></a>
-    <a class="pill p-buy on" href="/customer.html#register" id="navBuy"><svg viewBox="0 0 24 24" fill="none" stroke="#0E4B2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span>Alıcı ol</span></a>
-    <a class="pill p-sell" href="/seller-register.html"><svg viewBox="0 0 24 24" fill="#0E4B2E"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5l8-3zm-1.2 13.2l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg><span>Satıcı ol</span></a>
+    <a class="pill p-home" href="/" aria-label="Ana səhifə"><svg viewBox="0 0 24 24" fill="#0E4B2E"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/></svg><span>Ana səhifə</span></a>
+    <a class="pill p-buy on" href="/customer.html#register" id="navBuy" aria-label="Alıcı ol"><svg viewBox="0 0 24 24" fill="none" stroke="#0E4B2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span>Alıcı ol</span></a>
+    <a class="pill p-sell" href="/seller-register.html" aria-label="Satıcı ol"><svg viewBox="0 0 24 24" fill="#0E4B2E"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5l8-3zm-1.2 13.2l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg><span>Satıcı ol</span></a>
   </nav>
   <div class="top-right">
-    <a class="pill p-login" href="/customer.html" id="navLogin"><svg viewBox="0 0 24 24" fill="none" stroke="#0E4B2E" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg><span id="navLoginTxt">Daxil ol</span></a>
+    <a class="pill p-login" href="/customer.html" id="navLogin" aria-label="Hesab"><svg viewBox="0 0 24 24" fill="none" stroke="#0E4B2E" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg><span id="navLoginTxt">Daxil ol</span></a>
   </div>
 </header>
 
@@ -202,7 +215,7 @@ label i{color:var(--red);font-style:normal}
     </div>
   </div>
 
-  <img class="m-art" src="/customer-bg-m.webp" alt="ELFA ilə daha rahat alış-veriş" width="756" height="1344" decoding="async">
+  <img class="m-art" src="/customer-m-bottom.webp" alt="ELFA ilə daha rahat alış-veriş! Hər şey bir platformada" width="853" height="792" decoding="async">
 </main>
 
 <script>

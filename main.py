@@ -1830,6 +1830,16 @@ def customer_bg_m():
     return asset("customer-bg-m.webp", "image/webp", {"Cache-Control": "public, max-age=86400"})
 
 
+@app.get("/customer-m-top.webp", include_in_schema=False)
+def customer_m_top():
+    return asset("customer-m-top.webp", "image/webp", {"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/customer-m-bottom.webp", include_in_schema=False)
+def customer_m_bottom():
+    return asset("customer-m-bottom.webp", "image/webp", {"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/manifest.json", include_in_schema=False)
 def manifest():
     return asset("manifest.json", "application/manifest+json")
