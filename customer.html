@@ -94,10 +94,10 @@ label i{color:var(--red);font-style:normal}
   .pills .pill.p-home span,.pills .pill.p-buy span,.pills .pill.p-sell span{display:none}
   .pills .pill{padding:10px 12px}
   .scene-bg{display:none}
-  .scene{width:min(1240px,94%);aspect-ratio:auto;height:auto;min-height:0;display:flex;flex-direction:column;gap:22px;padding:18px 0 40px}
+  .scene{width:min(1240px,94%);margin:14px auto 0;aspect-ratio:auto;height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:16px;padding:10px 0 calc(32px + env(safe-area-inset-bottom))}
   .card-wrap{position:static;transform:none;left:auto;width:100%;padding:0;order:1}
   .card-wrap>.card{max-width:480px;margin:0 auto}
-  .m-art{display:block;order:2;width:min(420px,100%);height:auto;margin:0 auto;border-radius:24px;box-shadow:0 14px 34px rgba(14,75,46,.2)}
+  .m-art{display:block;order:2;width:100%;max-width:480px;height:auto;margin:0 auto;border-radius:28px;border:1px solid rgba(232,169,23,.4);box-shadow:0 0 0 6px rgba(246,196,69,.14),0 18px 40px rgba(14,75,46,.16)}
 }
 @media(max-width:520px){
   .top{padding:8px 10px 8px 12px;gap:6px;width:min(1240px,96%)}
@@ -202,7 +202,7 @@ label i{color:var(--red);font-style:normal}
     </div>
   </div>
 
-  <img class="m-art" src="/customer-bg-m.webp" alt="" loading="lazy">
+  <img class="m-art" src="/customer-bg-m.webp" alt="ELFA ilə daha rahat alış-veriş" width="756" height="1344" decoding="async">
 </main>
 
 <script>
