@@ -13,13 +13,13 @@
   "theme_color": "#434B27",
   "categories": ["shopping"],
   "icons": [
-    {"src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Satıcı ol", "url": "/seller-register.html", "icons": [{"src": "/icon-192.png?v=2", "sizes": "192x192"}]},
-    {"name": "Hesabım", "url": "/customer.html", "icons": [{"src": "/icon-192.png?v=2", "sizes": "192x192"}]}
+    {"name": "Satıcı ol", "url": "/seller-register.html", "icons": [{"src": "/icon-192.png?v=3", "sizes": "192x192"}]},
+    {"name": "Hesabım", "url": "/customer.html", "icons": [{"src": "/icon-192.png?v=3", "sizes": "192x192"}]}
   ]
 }
