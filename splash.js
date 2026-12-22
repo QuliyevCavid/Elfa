@@ -17,7 +17,7 @@
   '#elfa-splash .es-dots{display:flex;gap:8px;justify-content:center;margin-top:5vh;animation:es-up .6s .45s ease both}'+
   '#elfa-splash .es-dots i{width:9px;height:9px;border-radius:50%;background:#E0AD3C;animation:es-dot 1s infinite ease-in-out}'+
   '#elfa-splash .es-dots i:nth-child(2){animation-delay:.15s}#elfa-splash .es-dots i:nth-child(3){animation-delay:.3s}'+
-  '@media(max-width:900px){#elfa-splash{background:#2D380E}#elfa-splash svg,#elfa-splash .es-name{animation:none}}'+
+  '@media(max-width:900px){#elfa-splash{background:#2D380E}#elfa-splash svg,#elfa-splash .es-name{animation:none}#elfa-splash .es-tag,#elfa-splash .es-dots{display:none}}'+
   '@keyframes es-pop{from{opacity:0;transform:rotate(-9deg) scale(.6)}to{opacity:1;transform:rotate(-9deg) scale(1)}}'+
   '@keyframes es-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}'+
   '@keyframes es-dot{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}';
