@@ -286,10 +286,31 @@ def now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+PW_ITERS = 600_000  # OWASP tövsiyəsi (PBKDF2-HMAC-SHA256)
+LEGACY_ITERS = 200_000  # köhnə hash-lər (prefikssiz) bu say ilə yaradılıb
+
+
 def hash_password(password: str, salt: Optional[str] = None):
+    """Yeni format: '<dövr>$<hex>'. Duz təsadüfidir."""
     salt = salt or secrets.token_hex(16)
-    h = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 200_000)
-    return salt, h.hex()
+    h = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), PW_ITERS)
+    return salt, f"{PW_ITERS}${h.hex()}"
+
+
+def verify_password(password: str, salt: str, stored: str):
+    """(düzgündür, yenilənməlidir) qaytarır. Köhnə (prefikssiz) hash-ləri də qəbul edir."""
+    if "$" in stored:
+        iters_s, hex_h = stored.split("$", 1)
+        iters = int(iters_s)
+    else:
+        iters, hex_h = LEGACY_ITERS, stored
+    h = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), iters).hex()
+    return hmac.compare_digest(h, hex_h), iters < PW_ITERS
+
+
+# Mövcud olmayan e-poçt üçün də eyni vaxt sərf olunsun (istifadəçi sayını bildirməsin)
+_DUMMY_SALT = "00" * 16
+_DUMMY_HASH = hash_password("x", _DUMMY_SALT)[1]
 
 
 def sha(token: str) -> str:
@@ -840,12 +861,17 @@ def login(data: LoginIn, request: Request):
 
     with db() as con:
         s = con.execute("SELECT * FROM sellers WHERE email = ?", (email,)).fetchone()
-        salt = s["pw_salt"] if s else "00" * 16
-        _, hashed = hash_password(data.password, salt)
-
-        if not s or not hmac.compare_digest(hashed, s["pw_hash"]):
+        ok, upgrade = verify_password(
+            data.password,
+            s["pw_salt"] if s else _DUMMY_SALT,
+            s["pw_hash"] if s else _DUMMY_HASH,
+        )
+        if not s or not ok:
             add_fail(key)
             raise HTTPException(401, "E-poçt və ya şifrə yanlışdır")
+        if upgrade:
+            nsalt, nhash = hash_password(data.password)
+            con.execute("UPDATE sellers SET pw_salt = ?, pw_hash = ? WHERE id = ?", (nsalt, nhash, s["id"]))
 
         token = secrets.token_urlsafe(32)
         con.execute(
@@ -903,12 +929,17 @@ def customer_login(data: LoginIn, request: Request):
 
     with db() as con:
         c = con.execute("SELECT * FROM customers WHERE email = ?", (email,)).fetchone()
-        salt = c["pw_salt"] if c else "00" * 16
-        _, hashed = hash_password(data.password, salt)
-
-        if not c or not hmac.compare_digest(hashed, c["pw_hash"]):
+        ok, upgrade = verify_password(
+            data.password,
+            c["pw_salt"] if c else _DUMMY_SALT,
+            c["pw_hash"] if c else _DUMMY_HASH,
+        )
+        if not c or not ok:
             add_fail(key)
             raise HTTPException(401, "E-poçt və ya şifrə yanlışdır")
+        if upgrade:
+            nsalt, nhash = hash_password(data.password)
+            con.execute("UPDATE customers SET pw_salt = ?, pw_hash = ? WHERE id = ?", (nsalt, nhash, c["id"]))
 
         token = secrets.token_urlsafe(32)
         con.execute(
