@@ -22,7 +22,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--green:#0E4B2E;--green2:#14663F;--gold:#E8A917;--gold2:#F6C445;--cream:#FBF6E9;--ink:#0F3D26;--muted:#6B7A70;--line:#E7E0CC;--red:#d22}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#F6EBC9}
-html,body{touch-action:pan-x pan-y;min-height:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior:none}
+html,body{touch-action:manipulation;min-height:100%}
 @media(display-mode:standalone){html{background:#2D380E}}
 body{font-family:'Montserrat',Arial,Helvetica,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;
   background:
@@ -155,7 +155,7 @@ label i{color:var(--red);font-style:normal}
 <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1284x2778.png?v=4">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1290x2796.png?v=4">
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1320x2868.png?v=4">
-<script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});var _t=0;document.addEventListener('touchend',function(ev){var n=Date.now();if(n-_t<350&&ev.target.closest&&!ev.target.closest('input,textarea,select'))ev.preventDefault();_t=n},{passive:false});</script>
+<script>['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});</script>
 </head>
 <body>
 
