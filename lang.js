@@ -61,7 +61,7 @@
       b.onclick = function () { var l = b.getAttribute('data-l'); if (l === cur()) { box.classList.remove('open'); return; } choose(l); };
     });
     document.addEventListener('click', function () { box.classList.remove('open'); });
-    var slot=document.getElementById('elfaLangSlot');if(slot&&!slot.offsetParent)slot=null;(slot||document.body).appendChild(box);
+    var slot=document.getElementById('elfaLangSlot');if(slot&&slot.closest('.top-right')&&window.matchMedia('(max-width:900px)').matches){slot.style.display='none';slot=null}if(slot&&!slot.offsetParent)slot=null;(slot||document.body).appendChild(box);
 
     var holder = document.createElement('div');
     holder.id = 'google_translate_element';
