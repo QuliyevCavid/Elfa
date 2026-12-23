@@ -32,12 +32,15 @@
     '#google_translate_element,.goog-te-banner-frame,.skiptranslate iframe,#goog-gt-tt,.goog-tooltip,.goog-te-balloon-frame{display:none!important}' +
     'body{top:0!important}' +
     '.goog-text-highlight{background:none!important;box-shadow:none!important}' +
+    '#elfaLangSlot #elfaLang{position:relative!important;left:auto!important;bottom:auto!important;z-index:60}' +
+    '#elfaLangSlot #elfaLang .elb{box-shadow:none;background:transparent;border:0;padding:0 8px;height:34px}' +
+    '#elfaLangSlot #elfaLang .elm{bottom:auto;top:42px;left:auto;right:0}' +
     '#elfaLang{position:fixed!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important;left:10px;bottom:92px;z-index:2147483000;font-family:Montserrat,Arial,sans-serif}' +
-    '#elfaLang .elb{display:flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(67,75,39,.25);background:#F7F0DF;color:#434B27;font:700 12px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}' +
+    '#elfaLang .elb{display:flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(67,75,39,.25);background:#F7F0DF;color:#434B27;font:700 13px/1 Montserrat,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}' +
     '#elfaLang .elb svg{width:15px;height:15px;stroke:#434B27;fill:none;stroke-width:1.8}' +
     '#elfaLang .elm{position:absolute;left:0;bottom:42px;min-width:150px;background:#fff;border:1px solid #E4DCC0;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;display:none}' +
     '#elfaLang.open .elm{display:block}' +
-    '#elfaLang .elm button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;font:600 13px/1 inherit;color:#242424;cursor:pointer;text-align:left}' +
+    '#elfaLang .elm button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;font:600 13px/1 Montserrat,Arial,sans-serif;color:#242424;cursor:pointer;text-align:left}' +
     '#elfaLang .elm button:hover,#elfaLang .elm button.on{background:#F7F0DF;color:#434B27}' +
     '#elfaLang .elm button.on:after{content:"✓";font-weight:800}';
   document.head.appendChild(css);
@@ -57,7 +60,7 @@
       b.onclick = function () { var l = b.getAttribute('data-l'); if (l === cur()) { box.classList.remove('open'); return; } choose(l); };
     });
     document.addEventListener('click', function () { box.classList.remove('open'); });
-    document.body.appendChild(box);
+    var slot=document.getElementById('elfaLangSlot');(slot||document.body).appendChild(box);
 
     var holder = document.createElement('div');
     holder.id = 'google_translate_element';
