@@ -391,6 +391,9 @@ footer{margin-top:56px;background:var(--brand);color:#fff;padding:40px 0}
 @media(max-width:800px){
  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.98);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
  .bnav button,.bnav a{background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:700;color:#8a8a8a;padding:4px 0}
+ .bnav{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
+ .bnav button,.bnav a{min-width:0;justify-content:flex-start;text-align:center;line-height:1.15;overflow-wrap:anywhere;height:48px;overflow:hidden}
+ html.translated-ltr .bnav button,html.translated-ltr .bnav a{font-size:8.5px}
  .bnav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  .bnav .on{color:var(--brand)}
  body{padding-bottom:62px}
