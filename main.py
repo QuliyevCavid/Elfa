@@ -1876,6 +1876,11 @@ def elfa_logo():
     return asset("elfa-logo.svg", "image/svg+xml", {"Cache-Control": "public, max-age=86400"})
 
 
+@app.get("/lang.js", include_in_schema=False)
+def lang_js():
+    return asset("lang.js", "application/javascript", {"Cache-Control": "no-cache"})
+
+
 @app.get("/splash.js", include_in_schema=False)
 def splash_js():
     return asset("splash.js", "application/javascript", {"Cache-Control": "no-cache"})
