@@ -31,6 +31,7 @@
   css.textContent =
     '#google_translate_element,.goog-te-banner-frame,.skiptranslate iframe,#goog-gt-tt,.goog-tooltip,.goog-te-balloon-frame{display:none!important}' +
     'body{top:0!important}' +
+    'html.translated-ltr h1,html.translated-ltr h2,html.translated-ltr h3,html.translated-ltr p,html.translated-ltr label{overflow-wrap:anywhere}' +
     '.goog-text-highlight{background:none!important;box-shadow:none!important}' +
     '#elfaLangSlot #elfaLang{position:relative!important;left:auto!important;bottom:auto!important;z-index:60}' +
     '#elfaLangSlot #elfaLang .elb{box-shadow:none;background:#fff;border:1px solid #E4DCC0;padding:0 14px;height:40px;font-size:13px}' +

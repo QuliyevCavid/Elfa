@@ -63,7 +63,12 @@ svg{display:block}
 .card{background:rgba(255,255,255,.92);border-radius:28px;padding:26px 28px 28px;border:1px solid rgba(232,169,23,.4);box-shadow:0 0 0 6px rgba(246,196,69,.14),0 24px 50px rgba(14,75,46,.14);position:relative;z-index:2}
 .tabs{display:flex;gap:6px;background:#F1EBD7;border-radius:30px;padding:5px;margin-bottom:22px}
 .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:26px;background:none;font-size:14px;font-weight:700;color:#4b5f52}
-.tab svg{width:19px;height:19px}
+.tab svg{width:19px;height:19px;flex:none}
+.tab{min-width:0;flex:1 1 0;white-space:nowrap;padding-left:6px;padding-right:6px}
+.tab>span,.tab font{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.translated-ltr .tab{font-size:12px;gap:5px}
+html.translated-ltr .tab svg{width:16px;height:16px}
+html.translated-ltr .btn{font-size:14px}
 .tab.on{background:var(--green);color:#fff;box-shadow:0 0 0 2px rgba(246,196,69,.55),0 6px 14px rgba(14,75,46,.25)}
 h2{font-size:28px;letter-spacing:-.6px;margin-bottom:4px;color:var(--ink)}
 .sub{font-size:14px;color:var(--muted);margin-bottom:18px;line-height:1.5}
@@ -166,7 +171,7 @@ label i{color:var(--red);font-style:normal}
 <header class="top">
   <a class="brand" href="/" aria-label="ELFA ana səhifə">
     <svg width="44" height="44" viewBox="0 0 48 48" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE07A"/><stop offset=".55" stop-color="#F6BE24"/><stop offset="1" stop-color="#E8A10B"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27E"/><stop offset="1" stop-color="#E9A512"/></linearGradient></defs><path d="M16 21v-5a8 8 0 0 1 16 0v5" stroke="url(#h)" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M7 17h34l-2.6 22.4A3.5 3.5 0 0 1 34.9 42.5H13.1a3.5 3.5 0 0 1-3.5-3.1L7 17z" fill="url(#g)" stroke="#E39B08" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.2 18.2h31.6l-.5 4.2c-8 2.6-23 2.6-30.7 0l-.4-4.2z" fill="#fff" opacity=".22"/><circle cx="18.2" cy="26.2" r="2.2" fill="#8A5A0B"/><circle cx="29.8" cy="26.2" r="2.2" fill="#8A5A0B"/><path d="M15.8 30.6Q24 38.2 32.2 30.6" stroke="#8A5A0B" stroke-width="3.1" stroke-linecap="round" fill="none"/></svg>
-    <span class="name">ELFA</span><span class="sep"></span><span class="tag">Alış-verişin yeni üzü</span>
+    <span class="name notranslate" translate="no">ELFA</span><span class="sep"></span><span class="tag">Alış-verişin yeni üzü</span>
   </a>
   <nav class="pills">
     <a class="pill p-home" href="/" aria-label="Ana səhifə"><svg viewBox="0 0 24 24" fill="#0E4B2E"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/></svg><span>Ana səhifə</span></a>
