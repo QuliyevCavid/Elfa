@@ -385,7 +385,7 @@ def require_admin(request: Request, authorization: Optional[str] = Header(None))
         raise HTTPException(503, "Admin girişi söndürülüb: ADMIN_TOKEN təyin edilməyib")
     key = "admin:" + client_ip(request)
     check_blocked(key)
-    if not hmac.compare_digest(bearer(authorization), ADMIN_TOKEN):
+    if not hmac.compare_digest(bearer(authorization).encode(), ADMIN_TOKEN.encode()):
         add_fail(key)
         raise HTTPException(403, "İcazə yoxdur")
 
@@ -820,7 +820,7 @@ def drop_image(con, seller_id: int, url: str):
 # Satıcı qeydiyyatı və girişi
 # ---------------------------------------------------------------
 @app.post("/api/sellers/register")
-def register(data: RegisterIn):
+def register(data: RegisterIn, request: Request):
     email = data.email.strip().lower()
     if not EMAIL_RE.match(email):
         raise HTTPException(400, "E-poçt düzgün deyil")
@@ -837,6 +837,9 @@ def register(data: RegisterIn):
         raise HTTPException(400, "Kateqoriya düzgün deyil")
 
     check_password(data.password)
+    key = "sreg:" + client_ip(request)
+    check_blocked(key)
+    add_fail(key)
     salt, pw = hash_password(data.password)
     try:
         with db() as con:
@@ -1106,6 +1109,9 @@ def update_profile(data: ProfileIn, s: Row = Depends(current_seller)):
 # ---------------------------------------------------------------
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
 MAX_IMAGES_PER_SELLER = 300
+# Təsdiqlənməmiş mağaza bazanı doldura bilməsin (hər kəs qeydiyyatdan keçə bilir)
+PENDING_MAX_IMAGES = 30
+PENDING_MAX_PRODUCTS = 20
 
 
 def sniff_image(b: bytes) -> Optional[str]:
@@ -1120,6 +1126,9 @@ def sniff_image(b: bytes) -> Optional[str]:
 
 @app.post("/api/seller/upload")
 async def upload_image(request: Request, s: Row = Depends(current_seller)):
+    if s["status"] == "rejected":
+        raise HTTPException(403, "Mağazanız rədd edilib")
+
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > MAX_IMAGE_BYTES:
         raise HTTPException(413, "Şəkil çox böyükdür (maksimum 3 MB)")
@@ -1136,6 +1145,8 @@ async def upload_image(request: Request, s: Row = Depends(current_seller)):
 
     with db() as con:
         n = con.execute("SELECT COUNT(*) FROM images WHERE seller_id = ?", (s["id"],)).fetchone()[0]
+        if s["status"] != "approved" and n >= PENDING_MAX_IMAGES:
+            raise HTTPException(403, f"Mağaza təsdiqlənənə qədər maksimum {PENDING_MAX_IMAGES} şəkil yükləmək olar")
         if n >= MAX_IMAGES_PER_SELLER:
             raise HTTPException(400, "Şəkil limiti doldu. Lazımsız məhsulları silin")
         cur = con.execute(
@@ -1348,6 +1359,10 @@ def add_product(data: ProductIn, s: Row = Depends(current_seller)):
     f = clean_product(data, s["id"])
     # Təsdiq gözləyən mağaza da məhsul əlavə edə bilər; məhsul yalnız təsdiqdən sonra ictimai görünür.
     with db() as con:
+        if s["status"] != "approved":
+            n = con.execute("SELECT COUNT(*) FROM products WHERE seller_id = ?", (s["id"],)).fetchone()[0]
+            if n >= PENDING_MAX_PRODUCTS:
+                raise HTTPException(403, f"Mağaza təsdiqlənənə qədər maksimum {PENDING_MAX_PRODUCTS} məhsul əlavə etmək olar")
         cur = con.execute(
             f"""INSERT INTO products
                 (seller_id, {", ".join(PRODUCT_FIELDS)}, created_at)
