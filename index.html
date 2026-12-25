@@ -900,6 +900,7 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
       <a href="/seller-register.html">Satıcı ol</a>
       <a data-info="Yardım">Yardım</a>
       <a data-info="Əlaqə">Əlaqə</a>
+      <a href="/privacy.html">Məxfilik siyasəti</a>
       <a id="installBtn" hidden style="cursor:pointer">Tətbiqi yüklə</a>
     </div>
   </div>
@@ -1776,7 +1777,7 @@ const ICON_STORE='<svg viewBox="0 0 24 24"><path d="M4 9l1.6-5h12.8L20 9"/><path
 const ICON_SPARK='<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>';
 const ICON_PIN='<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const favLabel=on=>ICON_HEART+'<span>'+(on?'Sevimlilərdədir':'Sevimlilərə əlavə et')+'</span>';
-const PFOOT='<footer><div class="footer-inner"><div><div class="footer-logo">ELFA</div><p>Alış-verişin yeni üzü.</p></div><div class="footer-links"><a data-info="Haqqımızda">Haqqımızda</a><a href="/seller-register.html">Satıcı ol</a><a data-info="Yardım">Yardım</a><a data-info="Əlaqə">Əlaqə</a></div></div></footer>';
+const PFOOT='<footer><div class="footer-inner"><div><div class="footer-logo">ELFA</div><p>Alış-verişin yeni üzü.</p></div><div class="footer-links"><a data-info="Haqqımızda">Haqqımızda</a><a href="/seller-register.html">Satıcı ol</a><a data-info="Yardım">Yardım</a><a data-info="Əlaqə">Əlaqə</a><a href="/privacy.html">Məxfilik siyasəti</a></div></div></footer>';
 function contactHtml(p){
   const msg=encodeURIComponent('Salam, ELFA-da "'+p.name+'" məhsulu ilə maraqlanıram.');
   const wa=safeUrl(p.store_whatsapp_url);

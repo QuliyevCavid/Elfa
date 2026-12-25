@@ -1861,6 +1861,11 @@ def seller_page():
     return page("seller-register.html")
 
 
+@app.get("/privacy.html")
+def privacy_page():
+    return page("privacy.html")
+
+
 @app.get("/customer.html")
 def customer_page():
     return page("customer.html")
