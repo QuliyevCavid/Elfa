@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#434B27">
 <script src="/splash.js"></script>
+<!-- F5-də nəticələr səhifəsi bərpa olunana qədər ana səhifə görünməsin -->
+<script>try{if(history.state&&history.state.res&&!/[?&](p|s|q)=/.test(location.search))document.documentElement.classList.add('restoring')}catch(e){}</script>
+<style>.restoring #homeView{display:none}</style>
 <style>@media(display-mode:standalone){html{background:#2D380E}}</style>
 
 <title>ELFA — Alış-verişin yeni üzü</title>
@@ -1061,7 +1064,9 @@ async function loadOptions(){
   fillSelect('#fColor',OPT.colors);
   fillSelect('#fSizeClass',OPT.size_classes);
   syncFilterUI();
-  await loadBrandMaterial();
+  /* seçimlər gec gəlibsə, artıq seçilmiş filtrlər işarəli qalsın */
+  Object.keys(FMAP).forEach(id=>{ensureOpt(id,F[FMAP[id]]);$('#'+id).value=F[FMAP[id]]||''});
+  await loadBrandMaterial({brand:F.brand,material:F.material});
   mergeFilterValues(Object.values(cache));
 }
 
@@ -2426,8 +2431,10 @@ function restoreMenu(){
     const cov=restoreMenu();
     const keep=()=>{if(cov&&!$('#catOv').classList.contains('hide')){renderCov();history.replaceState({...history.state,cov:1},'')}};
     keep();
-    optsP.then(()=>restoreSession(st0)).then(keep).catch(()=>{});
+    /* seçimlərin serverdən gəlməsi gözlənilmir, səhifə dərhal bərpa olunur */
+    Promise.all([restoreSession(st0),optsP]).then(keep).catch(()=>{});
   }
+  document.documentElement.classList.remove('restoring');
   deepLink();
 })();
 
