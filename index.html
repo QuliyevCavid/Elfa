@@ -2389,6 +2389,28 @@ async function restoreSession(st){
   if(stack.length)renderView();
 }
 
+/* ---------- F5: açıq kateqoriya menyusu yerində qalsın ---------- */
+window.addEventListener('pagehide',()=>{
+  const ov=$('#catOv');
+  const open=isPhone()?!!ov&&!ov.classList.contains('hide'):!$('#megaPanel').classList.contains('hide');
+  try{sessionStorage.setItem('elfa_menu',JSON.stringify({open,tab:menuTab,g:covG}))}catch(e){}
+});
+function restoreMenu(){
+  let m=null;
+  try{
+    if((performance.getEntriesByType('navigation')[0]||{}).type!=='reload')return false;
+    m=JSON.parse(sessionStorage.getItem('elfa_menu'));
+  }catch(e){}
+  if(!m||!m.open||!MENU[m.tab])return false;
+  menuTab=m.tab;
+  if(!isPhone()){toggleMega(true);return false}
+  /* tarixçə yazısı artıq var, yenisi əlavə edilmir */
+  covEl().classList.remove('hide');
+  document.body.style.overflow='hidden';
+  covG=m.g||0;renderCov();
+  return true;
+}
+
 /* ---------- başlanğıc ---------- */
 (async function init(){
   const st0=history.state;
@@ -2400,7 +2422,12 @@ async function restoreSession(st){
   loadCatRows();
   renderRecent();
   const optsP=Promise.resolve(loadOptions());
-  if(!/[?&](p|s|q)=/.test(location.search))optsP.then(()=>restoreSession(st0)).catch(()=>{});
+  if(!/[?&](p|s|q)=/.test(location.search)){
+    const cov=restoreMenu();
+    const keep=()=>{if(cov&&!$('#catOv').classList.contains('hide')){renderCov();history.replaceState({...history.state,cov:1},'')}};
+    keep();
+    optsP.then(()=>restoreSession(st0)).then(keep).catch(()=>{});
+  }
   deepLink();
 })();
 
