@@ -1,59 +1,635 @@
 <!DOCTYPE html>
 <html lang="az">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ELFA — Məxfilik siyasəti</title>
-<link rel="icon" type="image/svg+xml" href="/elfa-logo.svg">
-<style>
-body{margin:0;background:#F8F6F2;color:#242424;font:16px/1.65 Montserrat,Arial,sans-serif}
-main{max-width:760px;margin:0 auto;padding:24px 16px 96px}
-h1{color:#263B35;margin:16px 0 4px}h2{color:#263B35;font-size:18px;margin:28px 0 8px}
-a{color:#263B35}section{background:#fff;border-radius:16px;padding:8px 22px 22px}
-small{color:#666}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#263B35">
+  <meta name="description" content="ELFA məxfilik siyasəti. Şəxsi məlumatların qorunması və istifadəsi haqqında məlumat.">
+  <title>Məxfilik Siyasəti | ELFA</title>
+
+  <link rel="icon" type="image/svg+xml" href="/elfa-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #263B35;
+      --green2: #344D43;
+      --gold: #E9B949;
+      --cream: #F8F6F2;
+      --white: #FFFFFF;
+      --text: #263B35;
+      --muted: #78847D;
+      --border: #E8E7DF;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* HEADER */
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(38,59,53,.96);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(233,185,73,.2);
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: auto;
+      padding: 18px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--gold);
+    }
+
+    .back {
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 11px 19px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 30px;
+      transition: .3s;
+    }
+
+    .back:hover {
+      background: var(--gold);
+      color: var(--green);
+      border-color: var(--gold);
+    }
+
+    /* HERO */
+
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(233,185,73,.16), transparent 28%),
+        linear-gradient(135deg, #263B35, #344D43);
+      color: white;
+      padding: 100px 20px 115px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(233,185,73,.17);
+      border-radius: 50%;
+      width: 330px;
+      height: 330px;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      top: -180px;
+      left: -100px;
+    }
+
+    .hero::after {
+      bottom: -220px;
+      right: -100px;
+      width: 440px;
+      height: 440px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 850px;
+      margin: auto;
+      animation: appear .9s ease both;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--gold);
+      border: 1px solid rgba(233,185,73,.4);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 6vw, 65px);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -2px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 span {
+      color: var(--gold);
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: auto;
+      color: rgba(255,255,255,.72);
+      font-size: 15px;
+    }
+
+    .hero-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 30px;
+      color: rgba(255,255,255,.65);
+      font-size: 11px;
+    }
+
+    .hero-info span {
+      color: var(--gold);
+    }
+
+    /* MAIN */
+
+    .main {
+      max-width: 1180px;
+      margin: -45px auto 80px;
+      padding: 0 22px;
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 25px;
+      align-items: start;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(38,59,53,.06);
+      position: sticky;
+      top: 100px;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu a {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px;
+      border-radius: 10px;
+      color: #65736B;
+      transition: .25s;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+      background: #F3F2EA;
+      color: var(--green);
+    }
+
+    .menu a.active {
+      border-left: 3px solid var(--gold);
+    }
+
+    /* CONTENT */
+
+    .content {
+      background: white;
+      padding: 45px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(38,59,53,.05);
+      min-width: 0;
+    }
+
+    .intro {
+      padding: 25px;
+      background: #F5F4ED;
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      margin-bottom: 35px;
+      font-size: 13px;
+      color: #58665E;
+    }
+
+    .section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 100px;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    .number {
+      width: 43px;
+      height: 43px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--green);
+      color: var(--gold);
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .section h2 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.4px;
+    }
+
+    .section p {
+      color: #68756E;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .section ul {
+      padding-left: 22px;
+      color: #68756E;
+      font-size: 13px;
+    }
+
+    .section li {
+      padding: 5px 0;
+    }
+
+    .content a { text-decoration: underline; }
+
+    .highlight {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .contact-card {
+      margin-top: 25px;
+      background: var(--green);
+      padding: 30px;
+      border-radius: 17px;
+      color: white;
+    }
+
+    .contact-card h3 {
+      color: var(--gold);
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
+
+    .contact-card p {
+      color: rgba(255,255,255,.7);
+      font-size: 13px;
+    }
+
+    /* FOOTER */
+
+    footer {
+      background: var(--green);
+      padding: 45px 20px;
+      text-align: center;
+    }
+
+    .footer-logo {
+      color: var(--gold);
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+
+    footer p {
+      color: rgba(255,255,255,.6);
+      font-size: 11px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 20px 0;
+    }
+
+    .footer-links a {
+      color: white;
+      font-size: 11px;
+      transition: .2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+
+    /* ANIMATION */
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section {
+      animation: appear .6s ease both;
+    }
+
+    /* MOBILE */
+
+    @media(max-width: 800px) {
+      .hero {
+        padding: 75px 20px 90px;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+        margin-top: -35px;
+        padding: 0 13px;
+      }
+
+      .sidebar {
+        position: static;
+        padding: 17px;
+      }
+
+      .menu {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .menu a {
+        font-size: 10px;
+        padding: 10px;
+      }
+
+      .content {
+        padding: 24px 19px;
+      }
+
+      .section h2 {
+        font-size: 16px;
+      }
+
+      .section p,
+      .section ul {
+        font-size: 12px;
+      }
+
+      .logo {
+        font-size: 25px;
+      }
+    }
+
+    @media(max-width: 400px) {
+      .menu {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        letter-spacing: -1px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<main>
-<a href="/">← ELFA ana səhifə</a>
-<h1>Məxfilik siyasəti</h1>
-<small>Son yenilənmə: 25.12.2026</small>
-<section>
-<p>ELFA alıcıları satıcı mağazaları ilə tanış edən platformadır. Sifariş və ödəniş ELFA-da aparılmır, bank kartı məlumatı yığılmır.</p>
 
-<h2>Hansı məlumatları yığırıq</h2>
-<ul>
-<li><b>Alıcı hesabı:</b> ad və soyad, e-poçt, telefon (istəyə bağlı), sevimli məhsullar.</li>
-<li><b>Satıcı hesabı:</b> mağaza adı, ad və soyad, telefon, e-poçt, şəhər, ünvan, mağaza haqqında məlumat, loqo, sosial şəbəkə hesabları, məhsullar və şəkillər.</li>
-<li><b>Şifrə:</b> açıq şəkildə saxlanmır, yalnız geri çevrilməyən kodlaşdırılmış forması saxlanılır.</li>
-<li><b>Texniki məlumat:</b> IP ünvanı və sorğu qeydləri (təhlükəsizlik üçün).</li>
-</ul>
+<header class="header">
+  <nav class="nav">
+    <a href="/" class="logo">ELFA</a>
+    <a href="/" class="back">← Ana səhifə</a>
+  </nav>
+</header>
 
-<h2>Nə üçün istifadə edirik</h2>
-<p>Hesaba giriş, sevimliləri yadda saxlamaq, mağaza və məhsulları göstərmək, mağazaları yoxlamaq və saytı sui-istifadədən qorumaq üçün.</p>
-
-<h2>Hamıya görünən məlumatlar</h2>
-<p>Təsdiqlənmiş mağazanın adı, telefon və WhatsApp nömrəsi, şəhəri, ünvanı, təsviri, loqosu, sosial hesabları və məhsulları saytda hamıya görünür. Satıcının şəxsi adı, e-poçtu və alıcıların məlumatları hamıya göstərilmir.</p>
-
-<h2>Məlumatın ötürüldüyü xidmətlər</h2>
-<ul>
-<li><b>Vercel</b> — saytın yerləşdirilməsi və qorunması.</li>
-<li><b>Supabase</b> — verilənlər bazası (serverlər Avropa İttifaqındadır).</li>
-<li><b>Google Translate</b> — siz EN və ya RU dilini seçəndə səhifədəki mətn tərcümə üçün Google-a göndərilir.</li>
-<li><b>Google Fonts</b> — şriftlər Google serverlərindən yüklənir.</li>
-</ul>
-<p>WhatsApp, Instagram, TikTok linklərinə keçəndə həmin xidmətlərin öz qaydaları tətbiq olunur. Məlumatlarınızı satmırıq.</p>
-
-<h2>Brauzerinizdə saxlananlar</h2>
-<p>Giriş açarı, sevimlilər, izlədiyiniz mağazalar, seçilmiş şəhər və dil brauzerinizdə saxlanılır. Tərcümə üçün <code>googtrans</code> cookie faylı istifadə olunur. Giriş sessiyası 14 gün etibarlıdır.</p>
-
-<h2>Hüquqlarınız</h2>
-<p>Məlumatlarınıza baxmaq, onları düzəltmək və ya hesabınızı sildirmək üçün bizə yazın. Hesab silinənə qədər məlumatlar saxlanılır.</p>
-
-<h2>Əlaqə</h2>
-<p><a href="mailto:elfashop2026@gmail.com">elfashop2026@gmail.com</a></p>
+<section class="hero">
+  <div class="hero-content">
+    <div class="eyebrow">ELFA · MƏXFİLİK SİYASƏTİ</div>
+    <h1>Məxfiliyiniz bizim <span>prioritetimizdir.</span></h1>
+    <p>
+      ELFA platformasında məlumatlarınızın necə toplandığını,
+      istifadə edildiyini və qorunduğunu öyrənin.
+    </p>
+    <div class="hero-info">
+      <span>●</span> Şəffaflıq · Təhlükəsizlik · Etibar
+    </div>
+  </div>
 </section>
+
+<main class="main">
+
+  <aside class="sidebar">
+    <div class="sidebar-title">SƏHİFƏ MƏZMUNU</div>
+    <nav class="menu">
+      <a href="#general">01 · Ümumi məlumat</a>
+      <a href="#data">02 · Toplanan məlumatlar</a>
+      <a href="#usage">03 · Məlumatların istifadəsi</a>
+      <a href="#sharing">04 · Məlumatların paylaşılması</a>
+      <a href="#security">05 · Təhlükəsizlik</a>
+      <a href="#cookies">06 · Cookie və yaddaş</a>
+      <a href="#rights">07 · İstifadəçi hüquqları</a>
+      <a href="#contact">08 · Əlaqə</a>
+    </nav>
+  </aside>
+
+  <article class="content">
+
+    <div class="intro">
+      <strong>Hörmətli istifadəçi!</strong>
+      <br>
+      Bu səhifə ELFA platformasından istifadə zamanı
+      şəxsi məlumatlarınızın məxfiliyinin qorunması
+      prinsiplərini izah edir.
+    </div>
+
+    <section class="section" id="general">
+      <div class="section-heading">
+        <div class="number">01</div>
+        <h2>Ümumi məlumat</h2>
+      </div>
+      <p>ELFA alıcıları satıcı mağazaları ilə tanış edən platformadır. Sifariş və ödəniş ELFA-da aparılmır, bank kartı məlumatı yığılmır. Son yenilənmə: 25.12.2026.</p>
+    </section>
+
+    <section class="section" id="data">
+      <div class="section-heading">
+        <div class="number">02</div>
+        <h2>Toplanan məlumatlar</h2>
+      </div>
+      <ul>
+        <li><span class="highlight">Alıcı hesabı:</span> ad və soyad, e-poçt, telefon (istəyə bağlı), sevimli məhsullar;</li>
+        <li><span class="highlight">Satıcı hesabı:</span> mağaza adı, ad və soyad, telefon, e-poçt, şəhər, ünvan, mağaza haqqında məlumat, loqo, sosial şəbəkə hesabları, məhsullar və şəkillər;</li>
+        <li><span class="highlight">Şifrə:</span> açıq şəkildə saxlanmır, yalnız geri çevrilməyən kodlaşdırılmış forması saxlanılır;</li>
+        <li><span class="highlight">Texniki məlumat:</span> IP ünvanı və sorğu qeydləri.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="usage">
+      <div class="section-heading">
+        <div class="number">03</div>
+        <h2>Məlumatların istifadəsi</h2>
+      </div>
+      <ul>
+        <li>Hesaba giriş və sevimliləri yadda saxlamaq;</li>
+        <li>Mağaza və məhsulları göstərmək;</li>
+        <li>Mağazaları yoxlamaq və müraciətlərə cavab vermək;</li>
+        <li>Saytı sui-istifadədən qorumaq.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="sharing">
+      <div class="section-heading">
+        <div class="number">04</div>
+        <h2>Məlumatların paylaşılması</h2>
+      </div>
+      <p><span class="highlight">Hamıya görünür:</span> təsdiqlənmiş mağazanın adı, telefon və WhatsApp nömrəsi, şəhəri, ünvanı, təsviri, loqosu, sosial hesabları və məhsulları. Satıcının şəxsi adı, e-poçtu və alıcıların məlumatları hamıya göstərilmir.</p>
+      <p>Sayt aşağıdakı xidmətlərdən istifadə edir:</p>
+      <ul>
+        <li><span class="highlight">Vercel</span> — saytın yerləşdirilməsi və qorunması;</li>
+        <li><span class="highlight">Supabase</span> — verilənlər bazası (serverlər Avropa İttifaqındadır);</li>
+        <li><span class="highlight">Google Translate</span> — EN və ya RU dili seçiləndə səhifədəki mətn tərcümə üçün Google-a göndərilir;</li>
+        <li><span class="highlight">Google Fonts</span> — şriftlər Google serverlərindən yüklənir.</li>
+      </ul>
+      <p>Məlumatlarınızı satmırıq. WhatsApp, Instagram və TikTok linklərinə keçəndə həmin xidmətlərin öz qaydaları tətbiq olunur.</p>
+    </section>
+
+    <section class="section" id="security">
+      <div class="section-heading">
+        <div class="number">05</div>
+        <h2>Məlumatların təhlükəsizliyi</h2>
+      </div>
+      <p>Bağlantı HTTPS ilə şifrələnir, şifrələr kodlaşdırılmış formada saxlanılır və sorğuların sayı məhdudlaşdırılır. Buna baxmayaraq, heç bir internet xidməti tam təhlükəsizliyə zəmanət verə bilməz.</p>
+    </section>
+
+    <section class="section" id="cookies">
+      <div class="section-heading">
+        <div class="number">06</div>
+        <h2>Cookie və brauzer yaddaşı</h2>
+      </div>
+      <p>Giriş açarı, sevimlilər, izlədiyiniz mağazalar, seçilmiş şəhər və dil brauzerinizdə saxlanılır. Tərcümə üçün <code>googtrans</code> cookie faylı istifadə olunur. Giriş sessiyası 14 gün etibarlıdır.</p>
+    </section>
+
+    <section class="section" id="rights">
+      <div class="section-heading">
+        <div class="number">07</div>
+        <h2>İstifadəçi hüquqları</h2>
+      </div>
+      <p>Məlumatlarınıza baxmaq, onları düzəltmək və ya hesabınızı sildirmək üçün bizə yazın. Hesab silinənə qədər məlumatlar saxlanılır.</p>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="section-heading">
+        <div class="number">08</div>
+        <h2>Bizimlə əlaqə</h2>
+      </div>
+      <p>
+        Məxfilik siyasəti və şəxsi məlumatlarla bağlı suallarınız
+        üçün ELFA ilə əlaqə saxlaya bilərsiniz.
+      </p>
+
+      <div class="contact-card">
+        <h3>ELFA ilə əlaqə</h3>
+        <p>
+          Suallarınız və hesabın silinməsi üçün yazın: <a href="mailto:elfashop2026@gmail.com">elfashop2026@gmail.com</a>
+        </p>
+      </div>
+    </section>
+
+  </article>
 </main>
+
+<footer>
+  <div class="footer-logo">ELFA</div>
+  <p>Alış-verişin yeni üzü</p>
+
+  <div class="footer-links">
+    <a href="/">Ana səhifə</a>
+    <a href="/privacy.html">Məxfilik siyasəti</a>
+  </div>
+
+  <p>© 2026 ELFA. Bütün hüquqlar qorunur.</p>
+</footer>
+
+<script>
+  const links = document.querySelectorAll('.menu a');
+  const sections = document.querySelectorAll('.section');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(link => {
+          link.classList.toggle(
+            'active',
+            link.getAttribute('href') === '#' + entry.target.id
+          );
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -65% 0px' });
+
+  sections.forEach(section => observer.observe(section));
+</script>
+
 <script src="/lang.js" defer></script>
+
 </body>
 </html>
