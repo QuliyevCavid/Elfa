@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ELFA — Admin panel</title>
-<meta name="theme-color" content="#0E4B2E">
+<meta name="theme-color" content="#434B27">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,26 +16,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#FBF6E9;--text:#0F3D26;--muted:#777;--line:#E7E0CC}
+:root{--bg:#F7F0DF;--text:#242424;--muted:#857A5E;--line:#E4DCC0}
 body{font-family:'Montserrat',Arial,sans-serif;background:var(--bg);color:var(--text)}
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
-header{background:#0E4B2E;color:white}
+header{background:#434B27;color:white}
 .nav{width:min(1200px,94%);margin:auto;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .logo{font-size:23px;font-weight:800;letter-spacing:4px}
-.logo small{font-size:11px;letter-spacing:2px;color:#E8A917;margin-left:8px}
+.logo small{font-size:11px;letter-spacing:2px;color:#E0AD3C;margin-left:8px}
 .nav-right{display:flex;align-items:center;gap:8px}
-.nav button{padding:10px 14px;border-radius:22px;background:#333;color:#fff}
+.nav button{padding:10px 14px;border-radius:22px;background:#59622F;color:#fff}
 .wrap{width:min(1200px,94%);margin:28px auto 60px}
 .card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px}
 .login{max-width:430px;margin:65px auto}
 h1{font-size:25px;margin-bottom:8px}
 .sub{font-size:13px;line-height:1.6;color:var(--muted);margin-bottom:18px}
-input,select{width:100%;min-height:43px;border:1px solid #ddd;border-radius:9px;padding:10px 12px;background:white;outline:none}
-input:focus,select:focus{border-color:#0E4B2E}
-.btn{padding:11px 16px;border-radius:22px;background:#0E4B2E;color:white;font-weight:700}
+input,select{width:100%;min-height:43px;border:1px solid #E4DCC0;border-radius:9px;padding:10px 12px;background:white;outline:none}
+input:focus,select:focus{border-color:#434B27}
+.btn{padding:11px 16px;border-radius:22px;background:#434B27;color:white;font-weight:700}
 .btn:disabled{opacity:.5;cursor:wait}
-.btn.light{background:#eee;color:#0E4B2E}
+.btn.light{background:#DDE2CA;color:#434B27}
 .btn.green{background:#e3f6e8;color:#176a32}
 .btn.red{background:#fde4e4;color:#b42323}
 .btn.gold{background:#fff0ca;color:#785600}
@@ -43,13 +43,13 @@ input:focus,select:focus{border-color:#0E4B2E}
 .login .btn{width:100%;margin-top:12px}
 .hide{display:none!important}
 .tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.tab{padding:12px 18px;border-radius:24px;background:#E7E0CC;font-weight:700}
-.tab.active{background:#0E4B2E;color:white}
+.tab{padding:12px 18px;border-radius:24px;background:#E4DCC0;font-weight:700}
+.tab.active{background:#434B27;color:white}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .stat{background:white;border:1px solid var(--line);border-radius:13px;padding:16px;text-align:left}
 .stat b{display:block;font-size:26px;margin-bottom:5px}
 .stat span{font-size:12px;color:var(--muted)}
-.stat.active{border:2px solid #0E4B2E;padding:15px}
+.stat.active{border:2px solid #434B27;padding:15px}
 .tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:16px}
 .item{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:18px}
 .info{min-width:0;flex:1}
@@ -67,7 +67,7 @@ input:focus,select:focus{border-color:#0E4B2E}
 .note{padding:13px 15px;border-radius:10px;background:#fff0ca;color:#785600;font-size:13px;line-height:1.6;margin-bottom:16px}
 .vchip{display:inline-flex;align-items:center;gap:5px}
 .vchip i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
-.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#0E4B2E;color:white;padding:12px 18px;border-radius:25px;font-size:13px;z-index:10;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#434B27;color:white;padding:12px 18px;border-radius:25px;font-size:13px;z-index:10;max-width:90%;text-align:center}
 @media(max-width:750px){
  .stats{grid-template-columns:1fr 1fr}
  .tools{grid-template-columns:1fr}
