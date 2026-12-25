@@ -75,19 +75,28 @@
     }
 
     .back {
-      color: white;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 11px 19px;
-      border: 1px solid rgba(255,255,255,.25);
-      border-radius: 30px;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 50%;
       transition: .3s;
     }
 
+    .back svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: #E0AD3C;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .back:hover {
-      background: var(--gold);
-      color: var(--green);
       border-color: var(--gold);
+      background: rgba(255,255,255,.08);
     }
 
     /* HERO */
@@ -458,7 +467,7 @@
 <header class="header">
   <nav class="nav">
     <a href="/" class="logo">ELFA</a>
-    <a href="/" class="back">← Ana səhifə</a>
+    <a href="/" class="back" aria-label="Ana səhifə" title="Ana səhifə"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-6h4v6"/></svg></a>
   </nav>
 </header>
 
