@@ -217,6 +217,8 @@ function clearSession(){
  state.token='';state.sellers=[];state.products=[];
  sessionStorage.removeItem('elfa_adm');
  sessionStorage.removeItem('elfa_adm_tab');
+ sessionStorage.removeItem('elfa_adm_view');
+ state.ready=false;
 }
 
 async function api(path,options={}){
@@ -251,6 +253,7 @@ async function login(){
   sessionStorage.setItem('elfa_adm',token);
   $('#tokenInput').value='';
   showDashboard();
+  state.ready=true;
   toast('Admin giriş uğurludur.');
  }catch(e){
   clearSession();showLogin();
@@ -447,11 +450,32 @@ $('#productList').addEventListener('click',e=>{
  if(b)deleteProduct(b.dataset.deleteProduct);
 });
 
-/* Səhifəni yeniləyəndə sessiyanı bərpa et */
+/* Səhifəni yeniləyəndə sessiyanı, tabı, süzgəcləri və yeri bərpa et */
+const VIEW_IDS=['sellerSearch','categoryFilter','sellerSort','productSearch','productStoreFilter','productSort'];
+function saveView(){
+ if(!isDashboardOpen()||!state.ready)return;
+ const f={};VIEW_IDS.forEach(id=>f[id]=$('#'+id).value);
+ try{sessionStorage.setItem('elfa_adm_view',JSON.stringify({status:state.status,f,y:scrollY}))}catch(e){}
+}
+addEventListener('pagehide',saveView);
 if(state.token){
- let t='sellers';
- try{const v=sessionStorage.getItem('elfa_adm_tab');if(v==='sellers'||v==='products')t=v}catch(e){}
- loadAll().then(()=>{showDashboard();setTab(t)}).catch(()=>{clearSession();showLogin()});
+ let t='sellers',v=null;
+ try{const x=sessionStorage.getItem('elfa_adm_tab');if(x==='sellers'||x==='products')t=x;v=JSON.parse(sessionStorage.getItem('elfa_adm_view'))}catch(e){}
+ history.scrollRestoration='manual';
+ showDashboard();setTab(t); /* giriş ekranı bir anlıq görünməsin */
+ loadAll().then(()=>{
+  if(v){
+   state.status=v.status||'';
+   VIEW_IDS.forEach(id=>{const el=$('#'+id),old=el.value;el.value=v.f[id]??old;if(el.tagName==='SELECT'&&el.selectedIndex<0)el.value=old});
+   renderSellers();renderProducts();
+   scrollTo(0,v.y||0);
+  }
+  state.ready=true;
+ }).catch(e=>{
+  /* yalnız token səhvdirsə çıxış olunur; müvəqqəti xətada sessiya qalır */
+  if(!state.token||e.status===401||e.status===403){clearSession();showLogin()}
+  else toast(e.message+'. “Yenilə” düyməsini basın.');
+ });
 }
 </script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});</script>
