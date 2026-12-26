@@ -242,7 +242,7 @@ label i{color:var(--red);font-style:normal}
       <p class="sub">Hesab məlumatlarınız</p>
       <div class="msg" id="pMsg"></div>
       <div class="info">
-        <div><span>E-poçt</span><b id="pEmail"></b></div>
+        <div><span>E-poçt</span><b id="pEmail" class="notranslate" translate="no"></b></div>
       </div>
       <form id="profForm" novalidate>
         <div class="f"><label>Ad və soyad</label>
@@ -309,18 +309,25 @@ $('#navLogin').onclick=e=>{
   tab(true);history.replaceState(null,'','#login');
 };
 
+/* ad Google Translate-ə göndərilmir (translate="no") */
+function setHello(fullName){
+  const first=fullName.split(' ')[0];
+  const name=document.createElement('span');name.className='notranslate';name.translate=false;name.textContent=first;
+  $('#pHello').replaceChildren('Salam, ',name);
+  const nav=$('#navLoginTxt');nav.classList.add('notranslate');nav.translate=false;nav.textContent=first;
+}
 function showProfile(me){
   $('#authBox').classList.add('hide');
   $('#profileBox').classList.remove('hide');
-  $('#pHello').textContent='Salam, '+me.full_name.split(' ')[0];
+  setHello(me.full_name);
   $('#pEmail').textContent=me.email;
   $('#pName').value=me.full_name;
   $('#pPhone').value=fmtPhone(me.phone);
-  $('#navLoginTxt').textContent=me.full_name.split(' ')[0];
 }
 function showAuth(){
   $('#profileBox').classList.add('hide');
   $('#authBox').classList.remove('hide');
+  $('#navLoginTxt').removeAttribute('translate');$('#navLoginTxt').classList.remove('notranslate');
   $('#navLoginTxt').textContent='Daxil ol';
 }
 
@@ -371,8 +378,7 @@ $('#profForm').onsubmit=async ev=>{
   b.disabled=true;
   try{
     const r=await api('/api/customer/profile',{method:'PUT',auth:true,body:{full_name:$('#pName').value.trim(),phone:$('#pPhone').value.trim()}});
-    $('#pHello').textContent='Salam, '+r.full_name.split(' ')[0];
-    $('#navLoginTxt').textContent=r.full_name.split(' ')[0];
+    setHello(r.full_name);
     $('#pPhone').value=fmtPhone(r.phone);
     show(m,'ok','Yadda saxlanıldı');
   }catch(e){
