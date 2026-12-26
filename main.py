@@ -36,7 +36,7 @@ STORAGE_ENABLED = bool(
 )
 SESSION_DAYS = 14
 GMAIL_USER = os.environ.get("GMAIL_USER", "elfashop2026@gmail.com").strip()
-GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
+GMAIL_APP_PASSWORD = "".join(os.environ.get("GMAIL_APP_PASSWORD", "").split())
 
 app = FastAPI(title="ELFA API")
 
@@ -844,7 +844,10 @@ def send_mail(to: str, subject: str, text: str):
     msg["Subject"] = subject
     msg.set_content(text)
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15, context=ssl.create_default_context()) as smtp:
-        smtp.login(GMAIL_USER, GMAIL_APP_PASSWORD)
+        # yalnız bir üsulla giriş: login() ikinci üsulu sınayanda Gmail-in əsl cavabı itir
+        smtp.ehlo()
+        smtp.user, smtp.password = GMAIL_USER, GMAIL_APP_PASSWORD
+        smtp.auth("PLAIN", smtp.auth_plain)
         smtp.send_message(msg)
 
 
@@ -891,7 +894,8 @@ def email_verified(request: Request, table: str, email: str, code: str) -> bool:
                       f"Təsdiq kodunuz: {new_code}\n\nKod {CODE_MINUTES} dəqiqə keçərlidir.\n"
                       "Qeydiyyatdan siz keçmirsinizsə, bu məktubu nəzərə almayın.")
         except Exception as e:
-            print("mail error:", type(e).__name__)
+            print("mail error:", type(e).__name__, getattr(e, "smtp_code", ""),
+                  getattr(e, "smtp_error", b"")[:200], "password length:", len(GMAIL_APP_PASSWORD))
             with db() as con:
                 con.execute("DELETE FROM email_codes WHERE email = ?", (email,))
             raise HTTPException(502, "Təsdiq kodu göndərilmədi. Bir az sonra yenidən cəhd edin")
