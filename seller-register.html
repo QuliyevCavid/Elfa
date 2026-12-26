@@ -376,7 +376,7 @@ input:disabled{background:#F2EBD6;color:#6b665c;cursor:not-allowed}
         <div class="f"><label for="lpw">Şifrə</label><input id="lpw" type="password" placeholder="Şifrə" autocomplete="current-password"></div>
         <button class="btn" id="loginBtn" type="submit">Daxil ol</button>
       </form>
-      <p class="hint" style="margin-top:12px">Şifrəni unutmusunuzsa, ELFA ilə əlaqə saxlayın.</p>
+      <p class="hint" style="margin-top:12px;text-align:center"><a href="/reset.html?type=seller" style="color:#434B27;font-weight:700">Şifrəni unutdum</a></p>
     </div>
 
     <!-- PANEL -->
@@ -1447,7 +1447,7 @@ $('#saveProf').onclick=async()=>{
 };
 
 renderImgs();
-if(session()) openDash();
+if(session()) openDash();else if(location.hash==='#login') show('loginView');
 
 /* ---------- şifrə sahələrində göz düyməsi: basanda şifrə görünür, yenə basanda gizlənir ---------- */
 (function(){

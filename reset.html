@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#434B27">
+<meta name="robots" content="noindex">
+<title>Şifrəni yenilə · ELFA</title>
+<link rel="icon" type="image/svg+xml" href="/elfa-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F7F0DF;color:#242424;font:14px/1.5 Montserrat,Arial,sans-serif;padding:24px 16px}
+.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #E4DCC0;border-radius:18px;padding:24px}
+.logo{display:block;margin:0 auto 14px;border-radius:14px}
+h1{font-size:22px;text-align:center}
+.sub{color:#857A5E;text-align:center;margin:6px 0 18px}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+input{width:100%;height:46px;padding:0 14px;border:1px solid #E4DCC0;border-radius:12px;background:#FCF9F0;font:inherit;font-size:16px}
+input:focus{outline:2px solid #434B27;outline-offset:1px}
+input[readonly]{color:#857A5E}
+.hint{font-size:12px;color:#857A5E;margin-top:6px}
+.show{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500}
+.show input{width:18px;height:18px}
+button{width:100%;height:48px;margin-top:18px;border:0;border-radius:12px;background:#434B27;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{display:none;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.msg.ok{display:block;background:#DDE2CA;color:#2F371A}
+.msg.err{display:block;background:#FBE4E0;color:#8C2F21}
+.back{display:block;text-align:center;margin-top:16px;color:#434B27;font-weight:700}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="logo" src="/icon-192.png" width="64" height="64" alt="ELFA">
+  <h1>Şifrəni yenilə</h1>
+  <p class="sub" id="who"></p>
+  <div class="msg" id="msg" role="status"></div>
+  <form id="f" novalidate>
+    <label for="email">E-poçt</label>
+    <input id="email" type="email" autocomplete="email" placeholder="example@mail.com">
+    <div id="step2" class="hide">
+      <label for="code">E-poçta gələn kod</label>
+      <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 rəqəm">
+      <div class="hint">Kod gəlmədisə, spam qovluğuna baxın. Yenidən göndərmək üçün xananı boş saxlayıb 1 dəqiqə sonra düyməyə basın.</div>
+      <label for="pw">Yeni şifrə</label>
+      <input id="pw" type="password" autocomplete="new-password">
+      <div class="hint">Minimum 11 simvol: 8 rəqəm, 1 böyük hərf, 1 kiçik hərf və 1 simvol.</div>
+      <label for="pw2">Yeni şifrəni təkrar yazın</label>
+      <input id="pw2" type="password" autocomplete="new-password">
+      <label class="show"><input type="checkbox" id="eye"> Şifrəni göstər</label>
+    </div>
+    <button id="btn" type="submit">Kod göndər</button>
+  </form>
+  <a class="back" id="back" href="/customer.html#login">Girişə qayıt</a>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const role=new URLSearchParams(location.search).get('type')==='seller'?'seller':'customer';
+$('#who').textContent=role==='seller'?'Satıcı hesabı':'Alıcı hesabı';
+if(role==='seller')$('#back').href='/seller-register.html#login';
+function show(type,text){$('#msg').className='msg '+type;$('#msg').textContent=text}
+function label(){$('#btn').textContent=$('#step2').classList.contains('hide')?'Kod göndər':'Şifrəni yenilə'}
+$('#eye').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
+/* e-poçt dəyişəndə köhnə kod keçərsizdir */
+$('#email').oninput=()=>{$('#code').value='';$('#step2').classList.add('hide');label()};
+$('#f').onsubmit=async ev=>{
+  ev.preventDefault();
+  const email=$('#email').value.trim(),code=$('#code').value.trim(),password=$('#pw').value;
+  if(!email)return show('err','E-poçtu daxil edin');
+  if(code){
+    if(!password)return show('err','Yeni şifrəni daxil edin');
+    if(password!==$('#pw2').value)return show('err','Şifrələr eyni deyil');
+  }
+  $('#btn').disabled=true;$('#btn').textContent='Gözləyin...';
+  try{
+    const r=await fetch('/api/password/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,email,code,password:code?password:''})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Xəta baş verdi. Yenidən cəhd edin');
+    if(d.need_code){
+      $('#step2').classList.remove('hide');$('#code').focus();
+      show('ok','Bu e-poçtla hesab varsa, ona təsdiq kodu göndərildi.');
+    }else{
+      $('#f').classList.add('hide');
+      show('ok','Şifrə yeniləndi. İndi yeni şifrə ilə daxil ola bilərsiniz.');
+    }
+  }catch(e){show('err',e.message||'Xəta baş verdi. Yenidən cəhd edin')}
+  $('#btn').disabled=false;label();
+};
+</script>
+<script src="/lang.js" defer></script>
+</body>
+</html>

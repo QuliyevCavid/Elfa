@@ -465,6 +465,13 @@ class CustomerRegisterIn(BaseModel):
     code: str = Field(default="", max_length=10)
 
 
+class ResetIn(BaseModel):
+    role: str = Field(max_length=20)
+    email: str = Field(max_length=120)
+    code: str = Field(default="", max_length=10)
+    password: str = Field(default="", max_length=100)
+
+
 class FavoritesIn(BaseModel):
     ids: List[str] = Field(default_factory=list, max_length=500)
 
@@ -851,7 +858,7 @@ def code_html(code: str) -> str:
 <tr><td style="padding:28px 24px;color:#242424">
 <div style="font-size:16px">Təsdiq kodunuz:</div>
 <div style="margin:16px auto;display:inline-block;background:#F7F0DF;border:2px solid #E0AD3C;border-radius:12px;padding:14px 22px;font-size:32px;font-weight:bold;letter-spacing:8px;color:#434B27">{code}</div>
-<div style="font-size:14px;color:#857A5E">Kod {CODE_MINUTES} dəqiqə keçərlidir.<br>Qeydiyyatdan siz keçmirsinizsə, bu məktubu nəzərə almayın.</div>
+<div style="font-size:14px;color:#857A5E">Kod {CODE_MINUTES} dəqiqə keçərlidir.<br>Bu kodu siz istəməmisinizsə, məktubu nəzərə almayın.</div>
 </td></tr>
 </table>
 </td></tr></table>
@@ -874,32 +881,24 @@ def send_mail(to: str, subject: str, text: str, html: str = ""):
         smtp.send_message(msg)
 
 
-def email_verified(request: Request, table: str, email: str, code: str) -> bool:
-    """False: kod göndərildi, istifadəçidən gözlənilir. True: kod düzdür (və ya yoxlama söndürülüb)."""
-    if not GMAIL_APP_PASSWORD:
-        return True
-    code = code.strip()
-    if code:
-        # cəhd sayı ayrıca əməliyyatda artır ki, səhv kodda da yadda qalsın
-        with db() as con:
-            row = con.execute(
-                """UPDATE email_codes SET attempts = attempts + 1
-                   WHERE email = ? AND expires_at > ? AND attempts < ? RETURNING code_hash""",
-                (email, now().isoformat(), CODE_TRIES),
-            ).fetchone()
-        if not row:
-            raise HTTPException(400, "Kodun vaxtı bitib. Xananı boş saxlayıb yenidən göndərin")
-        if not hmac.compare_digest(row["code_hash"], sha(f"{email}:{code}")):
-            raise HTTPException(400, "Təsdiq kodu yanlışdır")
-        return True
+def check_code(key: str, code: str):
+    """Kod düz deyilsə xəta qaytarır. key: email_codes cədvəlindəki açar."""
+    # cəhd sayı ayrıca əməliyyatda artır ki, səhv kodda da yadda qalsın
+    with db() as con:
+        row = con.execute(
+            """UPDATE email_codes SET attempts = attempts + 1
+               WHERE email = ? AND expires_at > ? AND attempts < ? RETURNING code_hash""",
+            (key, now().isoformat(), CODE_TRIES),
+        ).fetchone()
+    if not row:
+        raise HTTPException(400, "Kodun vaxtı bitib. Xananı boş saxlayıb yenidən göndərin")
+    if not hmac.compare_digest(row["code_hash"], sha(f"{key}:{code}")):
+        raise HTTPException(400, "Təsdiq kodu yanlışdır")
 
-    key = "mail:" + client_ip(request)
-    check_blocked(key)
-    add_fail(key)
+
+def send_code(key: str, to: str):
     new_code = f"{secrets.randbelow(1_000_000):06d}"
     with db() as con:
-        if con.execute(f"SELECT 1 FROM {table} WHERE email = ?", (email,)).fetchone():
-            raise HTTPException(409, "Bu e-poçt artıq qeydiyyatdan keçib")
         # eyni ünvana dəqiqədə birdən çox məktub getmir
         fresh = con.execute(
             """INSERT INTO email_codes (email, code_hash, expires_at, sent_at, attempts)
@@ -907,23 +906,91 @@ def email_verified(request: Request, table: str, email: str, code: str) -> bool:
                ON CONFLICT (email) DO UPDATE SET code_hash = EXCLUDED.code_hash,
                  expires_at = EXCLUDED.expires_at, sent_at = EXCLUDED.sent_at, attempts = 0
                WHERE email_codes.sent_at < ? RETURNING email""",
-            (email, sha(f"{email}:{new_code}"),
+            (key, sha(f"{key}:{new_code}"),
              (now() + timedelta(minutes=CODE_MINUTES)).isoformat(), now().isoformat(),
              (now() - timedelta(seconds=60)).isoformat()),
         ).fetchone()
-    if fresh:
-        try:
-            send_mail(email, f"ELFA təsdiq kodu: {new_code}",
-                      f"Təsdiq kodunuz: {new_code}\n\nKod {CODE_MINUTES} dəqiqə keçərlidir.\n"
-                      "Qeydiyyatdan siz keçmirsinizsə, bu məktubu nəzərə almayın.",
-                      code_html(new_code))
-        except Exception as e:
-            print("mail error:", type(e).__name__, getattr(e, "smtp_code", ""),
-                  getattr(e, "smtp_error", b"")[:200], "password length:", len(GMAIL_APP_PASSWORD))
-            with db() as con:
-                con.execute("DELETE FROM email_codes WHERE email = ?", (email,))
-            raise HTTPException(502, "Təsdiq kodu göndərilmədi. Bir az sonra yenidən cəhd edin")
+    if not fresh:
+        return
+    try:
+        send_mail(to, f"ELFA təsdiq kodu: {new_code}",
+                  f"Təsdiq kodunuz: {new_code}\n\nKod {CODE_MINUTES} dəqiqə keçərlidir.\n"
+                  "Bu kodu siz istəməmisinizsə, məktubu nəzərə almayın.",
+                  code_html(new_code))
+    except Exception as e:
+        print("mail error:", type(e).__name__, getattr(e, "smtp_code", ""),
+              getattr(e, "smtp_error", b"")[:200], "password length:", len(GMAIL_APP_PASSWORD))
+        with db() as con:
+            con.execute("DELETE FROM email_codes WHERE email = ?", (key,))
+        raise HTTPException(502, "Təsdiq kodu göndərilmədi. Bir az sonra yenidən cəhd edin")
+
+
+def email_verified(request: Request, table: str, email: str, code: str) -> bool:
+    """False: kod göndərildi, istifadəçidən gözlənilir. True: kod düzdür (və ya yoxlama söndürülüb)."""
+    if not GMAIL_APP_PASSWORD:
+        return True
+    code = code.strip()
+    if code:
+        check_code(email, code)
+        return True
+    key = "mail:" + client_ip(request)
+    check_blocked(key)
+    add_fail(key)
+    with db() as con:
+        if con.execute(f"SELECT 1 FROM {table} WHERE email = ?", (email,)).fetchone():
+            raise HTTPException(409, "Bu e-poçt artıq qeydiyyatdan keçib")
+    send_code(email, email)
     return False
+
+
+# ---------------------------------------------------------------
+# Unudulmuş şifrənin yenilənməsi (satıcı və alıcı; admin üçün yoxdur)
+# ---------------------------------------------------------------
+RESET_ROLES = {
+    "seller": ("sellers", "sessions", "seller_id", "login"),
+    "customer": ("customers", "customer_sessions", "customer_id", "clogin"),
+}
+
+
+@app.post("/api/password/reset")
+def password_reset(data: ResetIn, request: Request):
+    if data.role not in RESET_ROLES:
+        raise HTTPException(400, "Hesab növü düzgün deyil")
+    table, sessions, column, login_key = RESET_ROLES[data.role]
+    email = data.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(400, "E-poçt düzgün deyil")
+    if not GMAIL_APP_PASSWORD:
+        raise HTTPException(503, "Şifrəni yeniləmək hazırda mümkün deyil")
+    code = data.code.strip()
+    codekey = f"reset:{data.role}:{email}"
+
+    if not code:
+        key = "mail:" + client_ip(request)
+        check_blocked(key)
+        add_fail(key)
+        with db() as con:
+            user = con.execute(f"SELECT 1 FROM {table} WHERE email = ?", (email,)).fetchone()
+        # hesab yoxdursa da eyni cavab verilir, məktub isə getmir
+        if user:
+            send_code(codekey, email)
+        return {"need_code": True}
+
+    check_password(data.password)
+    check_code(codekey, code)
+    salt, pw = hash_password(data.password)
+    with db() as con:
+        user = con.execute(
+            f"UPDATE {table} SET pw_salt = ?, pw_hash = ? WHERE email = ? RETURNING id",
+            (salt, pw, email),
+        ).fetchone()
+        if not user:
+            raise HTTPException(400, "Təsdiq kodu yanlışdır")
+        # köhnə girişlər bağlanır
+        con.execute(f"DELETE FROM {sessions} WHERE {column} = ?", (user["id"],))
+        con.execute("DELETE FROM email_codes WHERE email = ?", (codekey,))
+    _FAILS.pop(f"{login_key}:{client_ip(request)}:{email}", None)
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------
@@ -1975,6 +2042,11 @@ def admin_page():
 @app.get("/seller-register.html")
 def seller_page():
     return page("seller-register.html")
+
+
+@app.get("/reset.html")
+def reset_page():
+    return page("reset.html")
 
 
 @app.get("/privacy.html")
