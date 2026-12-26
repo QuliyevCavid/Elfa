@@ -20,8 +20,12 @@ input{width:100%;height:46px;padding:0 14px;border:1px solid #E4DCC0;border-radi
 input:focus{outline:2px solid #434B27;outline-offset:1px}
 input[readonly]{color:#857A5E}
 .hint{font-size:12px;color:#857A5E;margin-top:6px}
-.show{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500}
-.show input{width:18px;height:18px}
+.pw{position:relative}
+.pw input{padding-right:50px}
+.pw .eye{position:absolute;right:4px;top:3px;width:40px;height:40px;margin:0;padding:8px;background:none;color:#857A5E}
+.eye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eye .off,.eye.on .see{display:none}
+.eye.on .off{display:inline}
 button{width:100%;height:48px;margin-top:18px;border:0;border-radius:12px;background:#434B27;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6}
 .msg{display:none;border-radius:12px;padding:10px 12px;margin-bottom:8px}
@@ -45,11 +49,10 @@ button:disabled{opacity:.6}
       <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 rəqəm">
       <div class="hint">Kod gəlmədisə, spam qovluğuna baxın. Yenidən göndərmək üçün xananı boş saxlayıb 1 dəqiqə sonra düyməyə basın.</div>
       <label for="pw">Yeni şifrə</label>
-      <input id="pw" type="password" autocomplete="new-password">
+      <div class="pw"><input id="pw" type="password" autocomplete="new-password"><button class="eye" type="button" data-eye="pw" aria-label="Şifrəni göstər" aria-pressed="false"><svg class="see" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button></div>
       <div class="hint">Minimum 11 simvol: 8 rəqəm, 1 böyük hərf, 1 kiçik hərf və 1 simvol.</div>
       <label for="pw2">Yeni şifrəni təkrar yazın</label>
-      <input id="pw2" type="password" autocomplete="new-password">
-      <label class="show"><input type="checkbox" id="eye"> Şifrəni göstər</label>
+      <div class="pw"><input id="pw2" type="password" autocomplete="new-password"><button class="eye" type="button" data-eye="pw2" aria-label="Şifrəni göstər" aria-pressed="false"><svg class="see" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button></div>
     </div>
     <button id="btn" type="submit">Kod göndər</button>
   </form>
@@ -62,7 +65,14 @@ $('#who').textContent=role==='seller'?'Satıcı hesabı':'Alıcı hesabı';
 if(role==='seller')$('#back').href='/seller-register.html#login';
 function show(type,text){$('#msg').className='msg '+type;$('#msg').textContent=text}
 function label(){$('#btn').textContent=$('#step2').classList.contains('hide')?'Kod göndər':'Şifrəni yenilə'}
-$('#eye').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
+/* hər şifrə xanasının öz göz düyməsi */
+document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{
+  const i=$('#'+b.dataset.eye),on=i.type==='password';
+  i.type=on?'text':'password';
+  b.classList.toggle('on',on);
+  b.setAttribute('aria-pressed',on);
+  b.setAttribute('aria-label',on?'Şifrəni gizlət':'Şifrəni göstər');
+});
 /* e-poçt dəyişəndə köhnə kod keçərsizdir */
 $('#email').oninput=()=>{$('#code').value='';$('#step2').classList.add('hide');label()};
 $('#f').onsubmit=async ev=>{
