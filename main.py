@@ -833,16 +833,39 @@ def drop_image(con, seller_id: int, url: str):
 # ---------------------------------------------------------------
 # E-poçt təsdiq kodu (GMAIL_APP_PASSWORD yoxdursa, yoxlama söndürülür)
 # ---------------------------------------------------------------
+SITE_URL = "https://elfa-tuld.vercel.app"
 CODE_MINUTES = 10
 CODE_TRIES = 5
 
 
-def send_mail(to: str, subject: str, text: str):
+def code_html(code: str) -> str:
+    """Kod məktubunun görünüşü (saytın rəngləri). Poçt proqramları üçün stillər sətir daxilindədir."""
+    return f"""<!doctype html>
+<html lang="az"><body style="margin:0;padding:0;background:#F7F0DF">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F0DF;padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:420px;background:#FFFFFF;border:1px solid #E4DCC0;border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;text-align:center">
+<tr><td style="background:#434B27;padding:24px">
+<img src="{SITE_URL}/icon-192.png" width="96" height="96" alt="ELFA" style="display:block;margin:0 auto;border-radius:16px">
+</td></tr>
+<tr><td style="padding:28px 24px;color:#242424">
+<div style="font-size:16px">Təsdiq kodunuz:</div>
+<div style="margin:16px auto;display:inline-block;background:#F7F0DF;border:2px solid #E0AD3C;border-radius:12px;padding:14px 22px;font-size:32px;font-weight:bold;letter-spacing:8px;color:#434B27">{code}</div>
+<div style="font-size:14px;color:#857A5E">Kod {CODE_MINUTES} dəqiqə keçərlidir.<br>Qeydiyyatdan siz keçmirsinizsə, bu məktubu nəzərə almayın.</div>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>"""
+
+
+def send_mail(to: str, subject: str, text: str, html: str = ""):
     msg = EmailMessage()
     msg["From"] = f"ELFA <{GMAIL_USER}>"
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(text)
+    if html:
+        msg.add_alternative(html, subtype="html")
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15, context=ssl.create_default_context()) as smtp:
         # yalnız bir üsulla giriş: login() ikinci üsulu sınayanda Gmail-in əsl cavabı itir
         smtp.ehlo()
@@ -892,7 +915,8 @@ def email_verified(request: Request, table: str, email: str, code: str) -> bool:
         try:
             send_mail(email, f"ELFA təsdiq kodu: {new_code}",
                       f"Təsdiq kodunuz: {new_code}\n\nKod {CODE_MINUTES} dəqiqə keçərlidir.\n"
-                      "Qeydiyyatdan siz keçmirsinizsə, bu məktubu nəzərə almayın.")
+                      "Qeydiyyatdan siz keçmirsinizsə, bu məktubu nəzərə almayın.",
+                      code_html(new_code))
         except Exception as e:
             print("mail error:", type(e).__name__, getattr(e, "smtp_code", ""),
                   getattr(e, "smtp_error", b"")[:200], "password length:", len(GMAIL_APP_PASSWORD))
