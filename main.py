@@ -4,9 +4,12 @@ import json
 import os
 import re
 import secrets
+import smtplib
+import ssl
 import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from pathlib import Path
 from typing import List, Optional
 from urllib.parse import quote
@@ -32,6 +35,8 @@ STORAGE_ENABLED = bool(
     and R2_BUCKET and R2_PUBLIC_URL
 )
 SESSION_DAYS = 14
+GMAIL_USER = os.environ.get("GMAIL_USER", "elfashop2026@gmail.com").strip()
+GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
 
 app = FastAPI(title="ELFA API")
 
@@ -238,11 +243,18 @@ SCHEMA_SQL = [
         created_at TEXT NOT NULL,
         PRIMARY KEY (customer_id, product_id)
     )""",
+    """CREATE TABLE IF NOT EXISTS email_codes (
+        email TEXT PRIMARY KEY,
+        code_hash TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        sent_at TEXT NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0
+    )""",
 ]
 
 APP_TABLES = (
     "sellers", "sessions", "products", "images", "category_cover",
-    "customers", "customer_sessions", "customer_favorites",
+    "customers", "customer_sessions", "customer_favorites", "email_codes",
 )
 
 
@@ -437,6 +449,7 @@ class RegisterIn(BaseModel):
     password: str = Field(max_length=100)
     city: str = Field(default="", max_length=120)
     about: str = Field(default="", max_length=500)
+    code: str = Field(default="", max_length=10)
 
 
 class LoginIn(BaseModel):
@@ -449,6 +462,7 @@ class CustomerRegisterIn(BaseModel):
     email: str = Field(max_length=120)
     phone: str = Field(default="", max_length=30)
     password: str = Field(max_length=100)
+    code: str = Field(default="", max_length=10)
 
 
 class FavoritesIn(BaseModel):
@@ -817,6 +831,74 @@ def drop_image(con, seller_id: int, url: str):
 
 
 # ---------------------------------------------------------------
+# E-poçt təsdiq kodu (GMAIL_APP_PASSWORD yoxdursa, yoxlama söndürülür)
+# ---------------------------------------------------------------
+CODE_MINUTES = 10
+CODE_TRIES = 5
+
+
+def send_mail(to: str, subject: str, text: str):
+    msg = EmailMessage()
+    msg["From"] = f"ELFA <{GMAIL_USER}>"
+    msg["To"] = to
+    msg["Subject"] = subject
+    msg.set_content(text)
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15, context=ssl.create_default_context()) as smtp:
+        smtp.login(GMAIL_USER, GMAIL_APP_PASSWORD)
+        smtp.send_message(msg)
+
+
+def email_verified(request: Request, table: str, email: str, code: str) -> bool:
+    """False: kod göndərildi, istifadəçidən gözlənilir. True: kod düzdür (və ya yoxlama söndürülüb)."""
+    if not GMAIL_APP_PASSWORD:
+        return True
+    code = code.strip()
+    if code:
+        # cəhd sayı ayrıca əməliyyatda artır ki, səhv kodda da yadda qalsın
+        with db() as con:
+            row = con.execute(
+                """UPDATE email_codes SET attempts = attempts + 1
+                   WHERE email = ? AND expires_at > ? AND attempts < ? RETURNING code_hash""",
+                (email, now().isoformat(), CODE_TRIES),
+            ).fetchone()
+        if not row:
+            raise HTTPException(400, "Kodun vaxtı bitib. Xananı boş saxlayıb yenidən göndərin")
+        if not hmac.compare_digest(row["code_hash"], sha(f"{email}:{code}")):
+            raise HTTPException(400, "Təsdiq kodu yanlışdır")
+        return True
+
+    key = "mail:" + client_ip(request)
+    check_blocked(key)
+    add_fail(key)
+    new_code = f"{secrets.randbelow(1_000_000):06d}"
+    with db() as con:
+        if con.execute(f"SELECT 1 FROM {table} WHERE email = ?", (email,)).fetchone():
+            raise HTTPException(409, "Bu e-poçt artıq qeydiyyatdan keçib")
+        # eyni ünvana dəqiqədə birdən çox məktub getmir
+        fresh = con.execute(
+            """INSERT INTO email_codes (email, code_hash, expires_at, sent_at, attempts)
+               VALUES (?, ?, ?, ?, 0)
+               ON CONFLICT (email) DO UPDATE SET code_hash = EXCLUDED.code_hash,
+                 expires_at = EXCLUDED.expires_at, sent_at = EXCLUDED.sent_at, attempts = 0
+               WHERE email_codes.sent_at < ? RETURNING email""",
+            (email, sha(f"{email}:{new_code}"),
+             (now() + timedelta(minutes=CODE_MINUTES)).isoformat(), now().isoformat(),
+             (now() - timedelta(seconds=60)).isoformat()),
+        ).fetchone()
+    if fresh:
+        try:
+            send_mail(email, f"ELFA təsdiq kodu: {new_code}",
+                      f"Təsdiq kodunuz: {new_code}\n\nKod {CODE_MINUTES} dəqiqə keçərlidir.\n"
+                      "Qeydiyyatdan siz keçmirsinizsə, bu məktubu nəzərə almayın.")
+        except Exception as e:
+            print("mail error:", type(e).__name__)
+            with db() as con:
+                con.execute("DELETE FROM email_codes WHERE email = ?", (email,))
+            raise HTTPException(502, "Təsdiq kodu göndərilmədi. Bir az sonra yenidən cəhd edin")
+    return False
+
+
+# ---------------------------------------------------------------
 # Satıcı qeydiyyatı və girişi
 # ---------------------------------------------------------------
 @app.post("/api/sellers/register")
@@ -839,6 +921,8 @@ def register(data: RegisterIn, request: Request):
     check_password(data.password)
     key = "sreg:" + client_ip(request)
     check_blocked(key)
+    if not email_verified(request, "sellers", email, data.code):
+        return {"need_code": True}
     add_fail(key)
     salt, pw = hash_password(data.password)
     try:
@@ -851,6 +935,7 @@ def register(data: RegisterIn, request: Request):
                 (store_name, owner_name, category, phone, email,
                  data.city.strip(), data.about.strip(), salt, pw, now().isoformat()),
             )
+            con.execute("DELETE FROM email_codes WHERE email = ?", (email,))
     except psycopg.errors.UniqueViolation:
         raise HTTPException(409, "Bu e-poçt artıq qeydiyyatdan keçib")
     return {"ok": True, "status": "pending"}
@@ -904,6 +989,8 @@ def customer_register(data: CustomerRegisterIn, request: Request):
     # Eyni IP-dən kütləvi qeydiyyatın qarşısını alır (bir proses üçün)
     key = "creg:" + client_ip(request)
     check_blocked(key)
+    if not email_verified(request, "customers", email, data.code):
+        return {"need_code": True}
     add_fail(key)
 
     salt, pw = hash_password(data.password)
@@ -919,6 +1006,7 @@ def customer_register(data: CustomerRegisterIn, request: Request):
                 "INSERT INTO customer_sessions (token_hash, customer_id, expires_at) VALUES (?, ?, ?)",
                 (sha(token), row["id"], (now() + timedelta(days=SESSION_DAYS)).isoformat()),
             )
+            con.execute("DELETE FROM email_codes WHERE email = ?", (email,))
     except psycopg.errors.UniqueViolation:
         raise HTTPException(409, "Bu e-poçt artıq qeydiyyatdan keçib")
     return {"token": token, "full_name": full_name}

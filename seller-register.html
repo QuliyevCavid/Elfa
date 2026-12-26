@@ -353,6 +353,8 @@ input:disabled{background:#F2EBD6;color:#6b665c;cursor:not-allowed}
         <div class="hint" id="pwHint" style="margin:-6px 0 14px">Şifrə minimum <b>11 simvol</b> olmalıdır: <b>8 rəqəm</b>, <b>1 böyük hərf</b>, <b>1 kiçik hərf</b> və <b>1 simvol</b> (məs: <b>12345678Aa!</b>).</div>
         <div class="f"><label for="city">Şəhər və obyektin ünvanı</label><input id="city" maxlength="120" placeholder="Məs: Bakı, Nizami küçəsi 12"></div>
         <div class="f"><label for="about">Mağaza haqqında</label><textarea id="about" maxlength="500" placeholder="Nə satırsınız? Qısa məlumat yazın..."></textarea></div>
+        <div class="f hide" id="codeBox"><label for="code">E-poçta gələn təsdiq kodu *</label><input id="code" inputmode="numeric" maxlength="6" placeholder="6 rəqəm" autocomplete="one-time-code">
+          <div class="hint">Kod gəlmədisə, spam qovluğuna baxın. Yenidən göndərmək üçün xananı boş saxlayıb 1 dəqiqə sonra düyməyə basın.</div></div>
         <label class="chk"><input type="checkbox" id="agree"><span>ELFA satıcı qaydaları və <a href="/privacy.html" target="_blank">Məxfilik siyasəti</a> ilə tanış oldum və razıyam.</span></label>
         <button class="btn" id="regBtn" type="submit">Müraciət göndər</button>
       </form>
@@ -676,12 +678,19 @@ $('#regForm').addEventListener('submit',async e=>{
   const btn=$('#regBtn');btn.disabled=true;btn.textContent='Göndərilir...';
   try{
     v.phone='+994'+v.phone;
-    await api('/api/sellers/register',{method:'POST',body:JSON.stringify({...v,password:pw})});
-    $('#regForm').reset();
+    const res=await api('/api/sellers/register',{method:'POST',body:JSON.stringify({...v,password:pw,code:$('#code').value.trim()})});
+    if(res&&res.need_code){
+      $('#codeBox').classList.remove('hide');$('#code').focus();
+      toast('Təsdiq kodu e-poçtunuza göndərildi');
+      btn.disabled=false;btn.textContent='Kodu təsdiqlə';return;
+    }
+    $('#regForm').reset();$('#codeBox').classList.add('hide');
     show('doneView');
   }catch(err){toast(err.message||'Xəta baş verdi')}
-  btn.disabled=false;btn.textContent='Müraciət göndər';
+  btn.disabled=false;btn.textContent=$('#codeBox').classList.contains('hide')?'Müraciət göndər':'Kodu təsdiqlə';
 });
+/* e-poçt dəyişəndə köhnə kod keçərsizdir */
+$('#email').addEventListener('input',()=>{$('#code').value='';$('#codeBox').classList.add('hide');$('#regBtn').textContent='Müraciət göndər'});
 
 /* ---------- Giriş / çıxış ---------- */
 $('#loginForm').addEventListener('submit',async e=>{
