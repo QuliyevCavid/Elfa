@@ -55,6 +55,8 @@ input:focus,select:focus{border-color:#434B27}
 .info{min-width:0;flex:1}
 .item h3{font-size:16px;overflow-wrap:anywhere;margin-bottom:7px}
 .opened{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:2px 0 6px;font-size:13px}
+.today{background:#fff;border:1px solid var(--line);border-left:4px solid #E0AD3C;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.today:empty{display:none}
 .meta{font-size:12px;color:var(--muted);line-height:1.8;overflow-wrap:anywhere}
 .actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .badge{display:inline-block;font-size:11px;padding:5px 9px;border-radius:20px;background:#eee;font-weight:400}
@@ -124,6 +126,7 @@ input:focus,select:focus{border-color:#434B27}
   </div>
 
   <section id="sellerPanel">
+   <div id="todayBox" class="today"></div>
    <div class="stats">
     <button class="stat active" data-status=""><b id="countAll">0</b><span>Bütün mağazalar</span></button>
     <button class="stat" data-status="pending"><b id="countPending">0</b><span>Gözləyir</span></button>
@@ -305,7 +308,13 @@ function openedLabel(v){
  const p=n=>String(n).padStart(2,'0');
  return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+', saat '+p(d.getHours())+':'+p(d.getMinutes());
 }
+function renderToday(){
+ const day=new Date().toDateString();
+ const rows=state.sellers.filter(s=>new Date(s.created_at||'').toDateString()===day).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ $('#todayBox').innerHTML='<b>Bu gün qoşulan mağaza: '+rows.length+'</b>'+rows.map(s=>'<div>'+esc(openedLabel(s.created_at).split('saat ')[1])+' · <b class="notranslate" translate="no">'+esc(s.store_name||'Adsız mağaza')+'</b> · <span class="notranslate" translate="no">'+esc(s.owner_name||'—')+'</span> · '+esc(statusLabel(s.status))+'</div>').join('');
+}
 function renderSellers(){
+ renderToday();
  const term=fold($('#sellerSearch').value.trim());
  const category=$('#categoryFilter').value;
  let rows=state.sellers.filter(s=>{
