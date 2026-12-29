@@ -250,11 +250,16 @@ SCHEMA_SQL = [
         sent_at TEXT NOT NULL,
         attempts INTEGER NOT NULL DEFAULT 0
     )""",
+    """CREATE TABLE IF NOT EXISTS site_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    )""",
 ]
 
 APP_TABLES = (
     "sellers", "sessions", "products", "images", "category_cover",
     "customers", "customer_sessions", "customer_favorites", "email_codes",
+    "site_settings",
 )
 
 
@@ -534,6 +539,14 @@ class StatusIn(BaseModel):
 
 class HomeIn(BaseModel):
     on_home: bool
+
+
+class SocialsIn(BaseModel):
+    instagram: str = Field("", max_length=200)
+    tiktok: str = Field("", max_length=200)
+    youtube: str = Field("", max_length=200)
+    facebook: str = Field("", max_length=200)
+    x: str = Field("", max_length=200)
 
 
 class SellerHomeIn(BaseModel):
@@ -1639,6 +1652,62 @@ def approved_rows(con, store_id: Optional[int] = None, product_id: Optional[int]
         args.append(product_id)
     sql += " ORDER BY p.id DESC"
     return con.execute(sql, args).fetchall()
+
+
+# ELFA-nın öz sosial hesabları: (sayt ünvanının başlanğıcı, icazəli domenlər)
+SOCIAL_SITES = {
+    "instagram": ("https://www.instagram.com/", ("instagram.com",)),
+    "tiktok": ("https://www.tiktok.com/@", ("tiktok.com",)),
+    "youtube": ("https://www.youtube.com/@", ("youtube.com", "youtu.be")),
+    "facebook": ("https://www.facebook.com/", ("facebook.com", "fb.com")),
+    "x": ("https://x.com/", ("x.com", "twitter.com")),
+}
+SOCIAL_DEFAULTS = {"instagram": "https://www.instagram.com/elfashop2026"}
+
+
+def social_url(net: str, value: str) -> str:
+    """İstifadəçi adı və ya tam link qəbul edir, həmişə https link qaytarır."""
+    value = value.strip()
+    if not value:
+        return ""
+    base, domains = SOCIAL_SITES[net]
+    name = value.lstrip("@")
+    looks_like_link = "/" in value or any(value.lower().removeprefix("www.").startswith(d) for d in domains)
+    if not looks_like_link and re.fullmatch(r"[A-Za-z0-9._-]{1,60}", name):
+        return base + name
+    url = re.sub(r"^https?://", "", value, flags=re.I)
+    host, _, path = url.partition("/")
+    host = host.lower()
+    for prefix in ("www.", "m."):
+        host = host.removeprefix(prefix)
+    if host not in domains or not path or not re.fullmatch(r"[A-Za-z0-9._~@/?=&%+-]+", path):
+        raise HTTPException(400, f"{net}: istifadəçi adı və ya düzgün link yazın")
+    return "https://" + url
+
+
+def read_socials() -> dict:
+    with db() as con:
+        rows = con.execute("SELECT key, value FROM site_settings WHERE key LIKE ?", ("social:%",)).fetchall()
+    saved = {r["key"][7:]: r["value"] for r in rows}
+    return {n: saved.get(n, SOCIAL_DEFAULTS.get(n, "")) for n in SOCIAL_SITES}
+
+
+@app.get("/api/socials")
+def socials():
+    return read_socials()
+
+
+@app.post("/api/admin/socials", dependencies=[Depends(require_admin)])
+def admin_set_socials(data: SocialsIn):
+    urls = {n: social_url(n, getattr(data, n)) for n in SOCIAL_SITES}
+    with db() as con:
+        for n, url in urls.items():
+            con.execute(
+                """INSERT INTO site_settings (key, value) VALUES (?, ?)
+                   ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value""",
+                ("social:" + n, url),
+            )
+    return urls
 
 
 @app.get("/api/options")
