@@ -254,12 +254,17 @@ SCHEMA_SQL = [
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
     )""",
+    """CREATE TABLE IF NOT EXISTS auth_fails (
+        k TEXT NOT NULL,
+        at DOUBLE PRECISION NOT NULL
+    )""",
+    "CREATE INDEX IF NOT EXISTS auth_fails_k_at ON auth_fails (k, at)",
 ]
 
 APP_TABLES = (
     "sellers", "sessions", "products", "images", "category_cover",
     "customers", "customer_sessions", "customer_favorites", "email_codes",
-    "site_settings",
+    "site_settings", "auth_fails",
 )
 
 
@@ -340,26 +345,48 @@ def bearer(authorization: Optional[str]) -> str:
     return authorization[7:].strip()
 
 
-# Sadə sorğu limiti (şifrə təxmin hücumuna qarşı). Bir proses üçün işləyir.
-_FAILS: dict = {}
+# Sorğu limiti (şifrə təxmin hücumuna qarşı). Say bazada saxlanır ki, bütün
+# server nüsxələri eyni rəqəmi görsün və yenidən başlayanda sıfırlanmasın.
 MAX_FAILS = 10
 FAIL_WINDOW = 300
+BLOCKED_MSG = "Çox sayda uğursuz cəhd. 5 dəqiqə sonra yenidən yoxlayın"
 
 
-def _recent(key: str) -> list:
+def _count_fails(con, key: str) -> int:
+    return con.execute(
+        "SELECT COUNT(*) FROM auth_fails WHERE k = ? AND at > ?", (key, time.time() - FAIL_WINDOW)
+    ).fetchone()[0]
+
+
+def _insert_fail(con, key: str):
     t = time.time()
-    lst = [x for x in _FAILS.get(key, []) if t - x < FAIL_WINDOW]
-    _FAILS[key] = lst
-    return lst
+    con.execute("DELETE FROM auth_fails WHERE at <= ?", (t - FAIL_WINDOW,))
+    con.execute("INSERT INTO auth_fails (k, at) VALUES (?, ?)", (key, t))
 
 
 def check_blocked(key: str):
-    if len(_recent(key)) >= MAX_FAILS:
-        raise HTTPException(429, "Çox sayda uğursuz cəhd. 5 dəqiqə sonra yenidən yoxlayın")
+    with db() as con:
+        if _count_fails(con, key) >= MAX_FAILS:
+            raise HTTPException(429, BLOCKED_MSG)
 
 
 def add_fail(key: str):
-    _recent(key).append(time.time())
+    with db() as con:
+        _insert_fail(con, key)
+
+
+def take_attempt(key: str):
+    """Yoxlayır və cəhdi dərhal qeyd edir. Kilid eyni anda gələn sorğuların limiti keçməsinə imkan vermir."""
+    with db() as con:
+        con.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (key,))
+        if _count_fails(con, key) >= MAX_FAILS:
+            raise HTTPException(429, BLOCKED_MSG)
+        _insert_fail(con, key)
+
+
+def clear_fails(key: str):
+    with db() as con:
+        con.execute("DELETE FROM auth_fails WHERE k = ?", (key,))
 
 
 def client_ip(request: Request) -> str:
@@ -947,8 +974,7 @@ def email_verified(request: Request, table: str, email: str, code: str) -> bool:
         check_code(email, code)
         return True
     key = "mail:" + client_ip(request)
-    check_blocked(key)
-    add_fail(key)
+    take_attempt(key)
     with db() as con:
         if con.execute(f"SELECT 1 FROM {table} WHERE email = ?", (email,)).fetchone():
             raise HTTPException(409, "Bu e-poçt artıq qeydiyyatdan keçib")
@@ -980,8 +1006,7 @@ def password_reset(data: ResetIn, request: Request):
 
     if not code:
         key = "mail:" + client_ip(request)
-        check_blocked(key)
-        add_fail(key)
+        take_attempt(key)
         with db() as con:
             user = con.execute(f"SELECT 1 FROM {table} WHERE email = ?", (email,)).fetchone()
         # hesab yoxdursa da eyni cavab verilir, məktub isə getmir
@@ -1002,7 +1027,7 @@ def password_reset(data: ResetIn, request: Request):
         # köhnə girişlər bağlanır
         con.execute(f"DELETE FROM {sessions} WHERE {column} = ?", (user["id"],))
         con.execute("DELETE FROM email_codes WHERE email = ?", (codekey,))
-    _FAILS.pop(f"{login_key}:{client_ip(request)}:{email}", None)
+    clear_fails(f"{login_key}:{client_ip(request)}:{email}")
     return {"ok": True}
 
 
@@ -1053,7 +1078,7 @@ def register(data: RegisterIn, request: Request):
 def login(data: LoginIn, request: Request):
     email = data.email.strip().lower()
     key = f"login:{client_ip(request)}:{email}"
-    check_blocked(key)
+    take_attempt(key)
 
     with db() as con:
         s = con.execute("SELECT * FROM sellers WHERE email = ?", (email,)).fetchone()
@@ -1063,7 +1088,6 @@ def login(data: LoginIn, request: Request):
             s["pw_hash"] if s else _DUMMY_HASH,
         )
         if not s or not ok:
-            add_fail(key)
             raise HTTPException(401, "E-poçt və ya şifrə yanlışdır")
         if upgrade:
             nsalt, nhash = hash_password(data.password)
@@ -1076,7 +1100,7 @@ def login(data: LoginIn, request: Request):
         )
         con.execute("DELETE FROM sessions WHERE expires_at < ?", (now().isoformat(),))
 
-    _FAILS.pop(key, None)
+    clear_fails(key)
     return {"token": token, "store_name": s["store_name"], "status": s["status"]}
 
 
@@ -1094,7 +1118,7 @@ def customer_register(data: CustomerRegisterIn, request: Request):
     phone = clean_phone(data.phone) if data.phone.strip() else ""
     check_password(data.password)
 
-    # Eyni IP-dən kütləvi qeydiyyatın qarşısını alır (bir proses üçün)
+    # Eyni IP-dən kütləvi qeydiyyatın qarşısını alır
     key = "creg:" + client_ip(request)
     check_blocked(key)
     if not email_verified(request, "customers", email, data.code):
@@ -1124,7 +1148,7 @@ def customer_register(data: CustomerRegisterIn, request: Request):
 def customer_login(data: LoginIn, request: Request):
     email = data.email.strip().lower()
     key = f"clogin:{client_ip(request)}:{email}"
-    check_blocked(key)
+    take_attempt(key)
 
     with db() as con:
         c = con.execute("SELECT * FROM customers WHERE email = ?", (email,)).fetchone()
@@ -1134,7 +1158,6 @@ def customer_login(data: LoginIn, request: Request):
             c["pw_hash"] if c else _DUMMY_HASH,
         )
         if not c or not ok:
-            add_fail(key)
             raise HTTPException(401, "E-poçt və ya şifrə yanlışdır")
         if upgrade:
             nsalt, nhash = hash_password(data.password)
@@ -1147,7 +1170,7 @@ def customer_login(data: LoginIn, request: Request):
         )
         con.execute("DELETE FROM customer_sessions WHERE expires_at < ?", (now().isoformat(),))
 
-    _FAILS.pop(key, None)
+    clear_fails(key)
     return {"token": token, "full_name": c["full_name"]}
 
 
