@@ -572,6 +572,28 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
 .cov-it span{font-size:10.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cov-all .cov-ic{background:#FBF1D6;border-color:#F1DDA0}
 .cov-all .cov-ic svg{width:30px;height:30px;fill:var(--accent)}
+
+/* ===== mağaza pəncərəsi ===== */
+#sv .storehead{gap:18px;padding-right:30px}
+#sv .storehead .store-logo{width:84px;height:84px;border:2px solid var(--accent);padding:3px;background:#fff;color:var(--brand)}
+#sv .storehead .store-logo img{border-radius:50%}
+#sv .storehead h3{font-size:22px;line-height:1.25}
+#sv .storehead p{color:#857A5E}
+#sv .storebtns .folbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 26px;font-size:13px;border:1.5px solid var(--brand)}
+#sv .storebtns .folbtn.on{background:var(--soft);border-color:var(--soft)}
+#sv .storebtns .folbtn.ghost{background:#FBF7EC;border-color:var(--line)}
+#sv .storebtns svg,#sv .soc svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sv .soc{margin-top:16px}
+#sv .soc a{display:flex;align-items:center;gap:8px;background:#FBF7EC;border:1px solid var(--line);border-radius:24px;padding:10px 18px;color:var(--brand);font-weight:700}
+#sv .sv-h{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+@media(max-width:800px){
+ .ov.sheet{top:var(--sheet-top,96px);bottom:calc(61px + env(safe-area-inset-bottom));z-index:29;padding:0 14px;align-items:stretch}
+ .ov.sheet .modal{max-height:100%;padding:22px 18px;border-radius:20px}
+ #sv .storehead .storebtns{width:calc(100% + 30px);margin:6px -30px 0 0}
+ #sv .storebtns .folbtn{flex:1;padding:10px 12px}
+ #sv .storehead>div:not(.store-logo):not(.storebtns){flex:1;min-width:0}
+ #sv .grid3{gap:10px}
+}
 @media(prefers-reduced-motion:reduce){.cov{animation:none}}
 
 /* ===== yeni hero dizaynı (saytın rəngləri) ===== */
@@ -1741,6 +1763,9 @@ function renderView(){
   const v=fn();
   $('#mb').innerHTML=(v.keepBack?'<button class="gback" data-back aria-label="Geri">← Geri</button>':'')+v.html;
   $('.modal').classList.toggle('full',!!v.full);
+  const ov=$('.modal').closest('.ov'),lg=$('.logo');
+  ov.classList.toggle('sheet',!!v.sheet);
+  if(v.sheet&&lg)ov.style.setProperty('--sheet-top',Math.max(12,Math.round(lg.getBoundingClientRect().bottom)+12)+'px');
   $('#ov').classList.toggle('full',!!v.full);
   $('#ov').classList.add('open');
   $('#mx').classList.toggle('hide',!!v.full);
@@ -1984,6 +2009,7 @@ const allStoresView=()=>({
 });
 function storeView(id){
   return()=>({
+    sheet:true,
     html:'<div id="sv"><p>Yüklənir...</p></div>',
     async bind(){
       try{
@@ -1992,16 +2018,16 @@ function storeView(id){
         (s.products||[]).forEach(p=>{cache[p.id]=p});
         const wa=safeUrl(s.whatsapp_url),ig=safeUrl(s.instagram_url),tk=safeUrl(s.tiktok_url);
         box.innerHTML=
-          '<div class="storehead">'+logoHtml(s)+'<div><h3 style="margin:0">'+esc(s.store_name)+'</h3><p>'+esc([s.category,s.city].filter(Boolean).join(' · '))+'</p></div><div class="storebtns"><button type="button" class="folbtn'+(isFol(s.id)?' on':'')+'" data-follow="'+esc(s.id)+'">'+folLabel(isFol(s.id))+'</button><button type="button" class="folbtn ghost" data-share="s:'+esc(s.id)+'">Paylaş</button></div></div>'+
+          '<div class="storehead">'+logoHtml(s)+'<div><h3 style="margin:0">'+esc(s.store_name)+'</h3><p>'+esc([s.category,s.city].filter(Boolean).join(' · '))+'</p></div><div class="storebtns"><button type="button" class="folbtn'+(isFol(s.id)?' on':'')+'" data-follow="'+esc(s.id)+'">'+folLabel(isFol(s.id))+'</button><button type="button" class="folbtn ghost" data-share="s:'+esc(s.id)+'">'+ICON_SHARE+'<span>Paylaş</span></button></div></div>'+
           (s.about?'<p style="margin-top:10px">'+esc(s.about)+'</p>':'')+
           (s.address?'<p style="margin-top:6px">📍 '+esc(s.address)+'</p>':'')+
           '<div class="soc">'+
-            (wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>':'')+
-            (s.phone?'<a href="'+esc(telHref(s.phone))+'">📞 '+esc(fmtPhone(s.phone))+'</a>':'')+
-            (ig?'<a href="'+esc(ig)+'" target="_blank" rel="noopener noreferrer">Instagram</a>':'')+
-            (tk?'<a href="'+esc(tk)+'" target="_blank" rel="noopener noreferrer">TikTok</a>':'')+
+            (wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.9A8.5 8.5 0 1 1 21 12z"/></svg>WhatsApp</a>':'')+
+            (s.phone?'<a href="'+esc(telHref(s.phone))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'+esc(fmtPhone(s.phone))+'</a>':'')+
+            (ig?'<a href="'+esc(ig)+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg>Instagram</a>':'')+
+            (tk?'<a href="'+esc(tk)+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v11a4 4 0 1 1-4-4M14 4c.5 3 2.5 5 5.5 5"/></svg>TikTok</a>':'')+
           '</div>'+
-          '<h3 style="margin-top:24px">Məhsullar ('+(s.products||[]).length+')</h3>'+
+          '<h3 class="sv-h">Məhsullar ('+(s.products||[]).length+')</h3>'+
           ((s.products||[]).length?'<div class="grid3">'+s.products.map(cardHtml).join('')+'</div>':'<p>Bu mağazada hələ məhsul yoxdur.</p>');
       }catch(e){
         const box=$('#sv');if(box)box.innerHTML='<p>Mağaza tapılmadı və ya yüklənmədi.</p>';
