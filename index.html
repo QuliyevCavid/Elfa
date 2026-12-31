@@ -573,6 +573,34 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
 .cov-all .cov-ic{background:#FBF1D6;border-color:#F1DDA0}
 .cov-all .cov-ic svg{width:30px;height:30px;fill:var(--accent)}
 @media(prefers-reduced-motion:reduce){.cov{animation:none}}
+
+/* ===== yeni hero dizaynı (saytın rəngləri) ===== */
+.hero{background:#FBF7EC;min-height:clamp(380px,35vw,500px);border-radius:22px}
+.hero:before{display:none}
+.hero-art{position:absolute;right:0;top:0;width:50%;height:100%;display:block}
+.hero-content{z-index:1;padding:44px clamp(24px,5vw,80px);max-width:58%}
+.hero .eyebrow{display:inline-block;background:var(--sage);border:1px solid #C6CCA6;border-radius:20px;padding:8px 16px;margin-bottom:22px}
+.hero h1{font-size:clamp(34px,5.3vw,78px);line-height:1.06;letter-spacing:-.03em;color:var(--brand);margin-bottom:20px}
+.hero p{font-size:clamp(13px,1.15vw,17px);max-width:560px}
+.hero-btns{gap:12px;margin-top:26px}
+.hero .hero-btns .pill{padding:16px 30px;border-radius:30px;font-size:13px;border:1.5px solid var(--brand)}
+.hero .hero-btns a.pill{background:var(--sage);border-color:var(--sage);color:var(--brand)}
+.hero .hero-btns .pill.ghost:hover{background:var(--brand);color:#fff}
+.hero-chips{margin-top:26px;gap:10px}
+.hero-chips span{background:#FFFCF4;border:1px solid var(--line);color:var(--brand);border-radius:20px;padding:9px 15px;font-size:11px}
+@media(max-width:1100px){.hero-content{max-width:64%;padding:36px 28px}.hero-art{width:44%;overflow:visible}.hero .hero-btns .pill{padding:13px 20px;font-size:12px}}
+@media(max-width:1000px){
+ .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0}
+ .hero-content{order:-1}
+ .hero-content{max-width:none;padding:26px 20px 6px}
+ .hero h1{font-size:clamp(32px,10vw,56px)}
+ .hero-art{overflow:hidden;position:static;width:100%;max-width:520px;height:auto;aspect-ratio:708/600;align-self:flex-end}
+ .hero .eyebrow{font-size:9.5px;letter-spacing:1.6px;margin-bottom:16px}
+ .hero-btns{margin-top:18px;gap:8px}
+ .hero .hero-btns .pill{padding:13px 18px;font-size:12px}
+ .hero-chips{margin-top:16px;gap:6px}
+ .hero-chips span{font-size:10px;padding:7px 11px}
+}
 </style>
 
 <!-- ============================================================
@@ -781,7 +809,7 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
 <main>
   <div id="homeView">
     <section class="hero">
-      <div class="hero-img"></div>
+      <svg class="hero-art" viewBox="900 0 708 600" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#DDE2CA" opacity=".75" d="M1242 0H1608V600H905C960 510 1030 420 1120 350C1200 290 1245 230 1232 130C1225 75 1232 35 1242 0Z"/><path fill="#CDD3AE" opacity=".75" d="M1352 0H1608V135C1560 162 1520 125 1478 92C1430 55 1340 80 1352 0Z"/><path fill="#C08A72" opacity=".65" d="M1608 175C1520 185 1490 260 1475 335C1462 395 1430 440 1370 480L1430 600H1608Z"/><path fill="#EBCFA4" d="M1608 325C1530 320 1510 365 1480 430C1440 505 1350 550 1303 600H1608Z"/><g fill="none" stroke-width="2" stroke-linecap="round"><path stroke="#E0AD3C" opacity=".7" d="M1189 0C1185 90 1215 170 1190 265C1165 350 1070 400 1000 470C945 525 915 570 902 600"/><path stroke="#895A49" opacity=".45" d="M1608 128C1520 135 1500 250 1420 325C1330 410 1230 440 1158 600"/></g><circle cx="1066" cy="282" r="49" fill="#CDD3AE" opacity=".7"/><g fill="#A9B183"><path d="M1139 552C1130 470 1110 400 1070 345" fill="none" stroke="#A9B183" stroke-width="3" stroke-linecap="round"/><path transform="translate(1086 362) rotate(-118)" d="M0 0C22 -23 56 -23 74 0C56 23 22 23 0 0Z"/><path transform="translate(1088 366) rotate(-145)" d="M0 0C20 -21 51 -21 68 0C51 21 20 21 0 0Z"/><path transform="translate(1098 392) rotate(-166)" d="M0 0C21 -21 52 -21 70 0C52 21 21 21 0 0Z"/><path transform="translate(1099 390) rotate(-48)" d="M0 0C23 -23 57 -23 76 0C57 23 23 23 0 0Z"/><path transform="translate(1112 442) rotate(-160)" d="M0 0C20 -20 50 -20 66 0C50 20 20 20 0 0Z"/><path transform="translate(1118 442) rotate(-30)" d="M0 0C22 -22 56 -22 74 0C56 22 22 22 0 0Z"/><path transform="translate(1128 484) rotate(-158)" d="M0 0C20 -21 51 -21 68 0C51 21 20 21 0 0Z"/><path transform="translate(1132 486) rotate(-42)" d="M0 0C22 -22 54 -22 72 0C54 22 22 22 0 0Z"/></g><g class="f1"><rect x="1058" y="121" width="145" height="175" rx="15" fill="#FFFDF6" fill-opacity=".72" stroke="#fff" stroke-width="2"/><g fill="none" stroke="#8D9560" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="1111" y="153" width="39" height="15" rx="4"/><path d="M1119 168v14M1142 168v14"/><rect x="1101" y="182" width="59" height="81" rx="10"/><path d="M1106 245q25 8 50 0"/></g><rect x="1116" y="200" width="29" height="32" fill="#CDD3AE"/></g><g class="f2"><rect x="1310" y="75" width="172" height="205" rx="16" fill="#FFFDF6" fill-opacity=".72" stroke="#fff" stroke-width="2"/><path fill="#C08A72" opacity=".75" d="M1438 76H1466Q1481 76 1481 91V155C1450 165 1428 125 1438 76Z"/><ellipse cx="1405" cy="207" rx="26" ry="36" transform="rotate(38 1405 207)" fill="#EBCFA4"/><g fill="none" stroke="#8D9560" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1364 125h32M1369 126c3 14 3 27-3 34c-18 13-30 30-30 50c0 20 12 37 30 38h28c18-1 32-18 32-38c0-20-13-37-31-50c-6-7-6-20-3-34"/></g><g fill="#9CA474"><path d="M1442 268C1452 235 1455 205 1452 170" fill="none" stroke="#9CA474" stroke-width="2"/><path transform="translate(1452 184) rotate(-92)" d="M0 0C9 -8 22 -8 30 0C22 8 9 8 0 0Z"/><path transform="translate(1451 202) rotate(-140)" d="M0 0C9 -8 22 -8 30 0C22 8 9 8 0 0Z"/><path transform="translate(1453 200) rotate(-40)" d="M0 0C9 -8 22 -8 30 0C22 8 9 8 0 0Z"/><path transform="translate(1449 222) rotate(-142)" d="M0 0C8 -8 21 -8 28 0C21 8 8 8 0 0Z"/><path transform="translate(1451 220) rotate(-28)" d="M0 0C9 -8 22 -8 30 0C22 8 9 8 0 0Z"/><path transform="translate(1445 240) rotate(-138)" d="M0 0C8 -8 21 -8 28 0C21 8 8 8 0 0Z"/><path transform="translate(1448 240) rotate(-24)" d="M0 0C9 -8 22 -8 30 0C22 8 9 8 0 0Z"/></g></g><g class="f3"><rect x="1327" y="337" width="155" height="189" rx="16" fill="#FFFDF6" fill-opacity=".72" stroke="#fff" stroke-width="2"/><g fill="none" stroke="#8D9560" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><path d="M1372 377h35M1378 378v33c-17 13-29 28-28 47l7 34h35"/></g><path fill="#C08A72" d="M1413 438h25v12c11 6 18 15 17 26c-1 14-9 22-21 22h-17c-13 0-22-9-21-23c0-11 7-20 17-25Z"/></g><g class="f4"><rect x="1170" y="197" width="202" height="242" rx="17" fill="#FFFDF6" fill-opacity=".72" stroke="#fff" stroke-width="2"/><path fill="#EBCFA4" d="M1171 349C1215 348 1262 392 1259 423Q1257 438 1240 438H1187Q1171 438 1171 422Z"/><path fill="none" stroke="#895A49" stroke-opacity=".5" stroke-width="2.5" d="M1171 317C1190 370 1245 375 1277 421"/><path fill="#CDD3AE" d="M1303 283L1324 309L1329 387L1301 390Z"/><g fill="none" stroke="#8D9560" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M1221 283H1303L1301 390H1213ZM1303 283L1324 309L1329 387L1301 390"/><path d="M1242 297v-33c0-24 35-24 35 0v33M1261 294v-32c0-22 28-22 28 0v31"/></g><g fill="#8D9560"><circle cx="1242" cy="297" r="4"/><circle cx="1284" cy="297" r="4"/></g></g></svg>
       <div class="hero-content">
         <div class="eyebrow">ELFA · YENİ NƏSİL MARKETPLACE</div>
         <h1>Sadəcə baxma.<br>Kəşf et.</h1>
