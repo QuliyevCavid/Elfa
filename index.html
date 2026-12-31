@@ -614,6 +614,8 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
  #resultsView #sortBox{position:relative;top:0;width:auto;min-width:0;flex:0 1 230px;margin:0 0 0 auto!important}
  #resultsView .sortbtn{min-height:36px;justify-content:center;gap:10px;border-radius:22px;border-color:var(--line);padding:8px 14px;font-size:12px}
 }
+/* telefonda filtrlər açıq olanda yalnız filtrlər görünür */
+@media(max-width:800px){.shop.searching .filters.open~div{display:none}}
 @media(prefers-reduced-motion:reduce){.cov{animation:none}}
 
 /* ===== yeni hero dizaynı (saytın rəngləri) ===== */
@@ -1259,6 +1261,7 @@ const FMAP={fCategory:'category',fBrand:'brand',fGender:'gender',fAge:'age',fSiz
 
 async function openResults(patch,all){
   dropModals();
+  $('#filters').classList.remove('open');
   F={...EMPTY_F,...(patch||{})};showAll=!!all;SORT='';
   $('#q').value=F.q;
   Object.keys(FMAP).forEach(id=>{ensureOpt(id,F[FMAP[id]]);$('#'+id).value=F[FMAP[id]]||''});
