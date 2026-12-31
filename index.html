@@ -602,6 +602,18 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
  .ov.sheet .modal .x{top:14px;right:16px;font-size:32px;font-weight:400;line-height:1}
  #sv .grid3{gap:10px}
 }
+
+/* ===== telefonda nəticə başlığı: yol, Filtrlər və sıralama ===== */
+#fToggle svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+@media(max-width:800px){
+ #resultsView #prodTitle{font-size:15px;padding-left:12px;gap:8px}
+ #resultsView .section-head{gap:12px;margin-bottom:14px}
+ #resultsView .section-head>div:first-child{flex:none}
+ #resultsView .head-tools{gap:12px;justify-content:space-between;flex-wrap:nowrap}
+ #resultsView .filter-toggle.show{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:36px;padding:8px 20px}
+ #resultsView #sortBox{position:relative;top:0;width:auto;min-width:0;flex:0 1 230px;margin:0 0 0 auto!important}
+ #resultsView .sortbtn{min-height:36px;justify-content:center;gap:10px;border-radius:22px;border-color:var(--line);padding:8px 14px;font-size:12px}
+}
 @media(prefers-reduced-motion:reduce){.cov{animation:none}}
 
 /* ===== yeni hero dizaynı (saytın rəngləri) ===== */
@@ -957,7 +969,7 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
         <h2 id="prodTitle">Bütün məhsullar</h2>
       </div>
       <div class="head-tools">
-        <button class="filter-toggle" id="fToggle">Filtrlər</button>
+        <button class="filter-toggle" id="fToggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M15 4v4M9 10v4M15 16v4"/></svg>Filtrlər</button>
       </div>
     </div>
 
@@ -1289,6 +1301,13 @@ $('#clearF').onclick=async()=>{
   syncFilterUI();await loadBrandMaterial();loadProducts(true);
 };
 $('#fToggle').onclick=()=>$('#filters').classList.toggle('open');
+const phoneMq=matchMedia('(max-width:800px)');
+function placeSort(){
+  const box=$('#sortBox');
+  if(phoneMq.matches)$('#resultsView .head-tools').appendChild(box);
+  else $('#products').before(box);
+}
+phoneMq.addEventListener('change',placeSort);placeSort();
 
 /* axtarış */
 let st;
