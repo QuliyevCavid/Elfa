@@ -224,6 +224,11 @@ body.noside .side{display:none}
 .dg{grid-template-columns:1fr}.side{position:static}.menu{grid-auto-flow:column;overflow-x:auto}.menu button{white-space:nowrap}
 .mb{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.logoRow{grid-template-columns:1fr}.hu .nm{display:none}.logo{letter-spacing:6px}}
 @media(max-width:560px){.pnr{grid-template-columns:1fr 1fr}.pnr .f:first-child{grid-column:1/-1}.two,.three{grid-template-columns:1fr}.panel{padding:20px}.md{padding:18px}.sec{padding:18px}.pi{flex-wrap:wrap}.pact{justify-content:flex-start}.welcome{font-size:21px}}
+/* uzun (rus) sözlər və uzun məhsul adları səhifəni enə genişləndirməsin */
+.dg,body.noside .dg,.plist{grid-template-columns:minmax(0,1fr)}
+.dg>*,.side>*{min-width:0}
+@media(min-width:861px){.dg{grid-template-columns:250px minmax(0,1fr)}body.noside .dg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.menu{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}.menu button{flex-direction:column;justify-content:center;gap:6px;padding:10px 4px;text-align:center;white-space:normal;font-size:12px;line-height:1.25}}
 select:disabled{background:#F2EBD6;color:#9a958b;cursor:not-allowed}
 input:disabled{background:#F2EBD6;color:#6b665c;cursor:not-allowed}
 /* şifrə sahəsində göz düyməsi */
@@ -324,9 +329,9 @@ input:disabled{background:#F2EBD6;color:#6b665c;cursor:not-allowed}
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
       </button>
-      <a class="logo" href="/elfa.html">ELFA</a>
+      <a class="logo notranslate" translate="no" href="/elfa.html">ELFA</a>
     </div>
-    <div class="hu" id="hUser"><div class="av sm" id="hAv">E</div><span class="nm" id="hName">Mağaza</span></div>
+    <div class="hu" id="hUser"><div class="av sm" id="hAv">E</div><span class="nm notranslate" translate="no" id="hName">Mağaza</span></div>
   </div>
 </header>
 
@@ -397,7 +402,7 @@ input:disabled{background:#F2EBD6;color:#6b665c;cursor:not-allowed}
         <aside class="side">
           <div class="scard">
             <div class="av" id="dAv">E</div>
-            <div><h3 id="dStore">Mağaza</h3><span class="badge wait" id="dStatus">Yoxlanılır</span></div>
+            <div><h3 id="dStore" class="notranslate" translate="no">Mağaza</h3><span class="badge wait" id="dStatus">Yoxlanılır</span></div>
           </div>
           <nav class="menu">
             <button class="on" data-nav="secHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Ana səhifə</button>
@@ -410,7 +415,7 @@ input:disabled{background:#F2EBD6;color:#6b665c;cursor:not-allowed}
         <div>
           <!-- ANA SƏHİFƏ -->
           <div id="secHome" class="sec flat">
-            <h2 class="welcome">Xoş gəlmisiniz, <span id="wName">Mağaza</span> 👋</h2>
+            <h2 class="welcome">Xoş gəlmisiniz, <span id="wName" class="notranslate" translate="no">Mağaza</span> 👋</h2>
             <p class="sub" style="margin-bottom:0">Mağaza məlumatlarınızı və məhsullarınızı buradan idarə edin.</p>
             <div class="stats">
               <div class="stat"><i><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i><div>Məhsullar<b id="sCount">0</b></div></div>
