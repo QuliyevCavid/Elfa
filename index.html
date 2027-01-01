@@ -1253,10 +1253,12 @@ function photoHtml(p,badge){
 }
 const dlv=on=>on?'<div class="dlv">'+ICON_TRUCK+'<span>Çatdırılma var</span></div>':'';
 const ICON_TRUCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>';
+/* satıcıya gedən hazır WhatsApp mesajı: rəng və ölçü yalnız seçiləndə yazılır */
+const waMsg=(p,color,size)=>encodeURIComponent(['Salam! ELFA-da bu məhsulu bəyəndim:',p.name,color?'Rəng: '+color:'',size?'Ölçü: '+size:'','Qiymət: '+money(p.price),'Link: '+location.origin+'/?p='+encodeURIComponent(p.id)].filter(Boolean).join('\n')+'\n\nSatışda varmı?'+(p.store_delivery?'\nÇatdırılma mümkündürmü?':''));
 function cardHtml(p){
   const fav=favs.includes(String(p.id));
   const wa=safeUrl(p.store_whatsapp_url);
-  const msg=encodeURIComponent('Salam, ELFA-da "'+p.name+'" məhsulu ilə maraqlanıram.');
+  const msg=waMsg(p);
   const href=wa?wa+'?text='+msg:(p.store_phone?telHref(p.store_phone):'');
   const contact=href?'<a class="ccontact" href="'+esc(href)+'"'+(wa?' target="_blank" rel="noopener noreferrer"':'')+' title="Satıcıya yaz" aria-label="Satıcıya yaz">'+ICON_CHAT+'</a>':'';
   const sub=[p.subcategory||p.category,p.gender].filter(Boolean).join(' · ')||p.store_name||'';
@@ -1953,7 +1955,7 @@ function renderSocials(urls){
 fetch('/api/socials').then(r=>r.ok?r.json():null).then(u=>{if(u)renderSocials(u)}).catch(()=>{});
 const PFOOT=()=>'<footer class="ft"><svg class="ft-wave" viewBox="0 20 2172 270" preserveAspectRatio="none" aria-hidden="true"><path fill="#E9C35A" d="M0 222C60 195 140 180 240 180C420 182 580 245 720 272C780 282 850 282 950 278L1600 265C1850 245 2000 140 2150 0H2172V290H0Z"/><path fill="#3E4818" d="M0 282C60 232 150 202 260 202C420 204 580 258 720 275L950 265L1580 255C1800 246 1990 170 2172 48V290H0Z"/></svg><i class="ft-bag ft-big"></i><div class="ft-body"><div class="ft-row"><div class="ft-brand"><i class="ft-bag"></i><b>ELFA</b><span>Alış-verişin yeni üzü.</span></div><div class="ft-soc">'+SOC+'</div><div class="ft-links"><a data-info="Haqqımızda">Haqqımızda</a><a href="/seller-register.html">Satıcı ol</a><a data-info="Yardım">Yardım</a><a data-info="Əlaqə">Əlaqə</a><a href="/privacy.html">Məxfilik siyasəti</a></div></div><div class="ft-tag">ELFA — Daha rahat, daha sərfəli alış-veriş!</div><i class="ft-leaf l"></i><i class="ft-leaf r"></i></div></footer>';
 function contactHtml(p){
-  const msg=encodeURIComponent('Salam, ELFA-da "'+p.name+'" məhsulu ilə maraqlanıram.');
+  const msg=waMsg(p);
   const wa=safeUrl(p.store_whatsapp_url);
   const parts=(wa?'<a class="btn wa" data-wa="'+esc(wa)+'" href="'+esc(wa)+'?text='+msg+'" target="_blank" rel="noopener noreferrer">'+ICON_WA+'<span>Satıcıya yaz (WhatsApp)</span></a>':'')+
     (p.store_phone?'<a class="btn alt" href="'+esc(telHref(p.store_phone))+'">'+ICON_PHONE+'<span>'+esc(fmtPhone(p.store_phone))+'</span></a>':'');
@@ -2345,7 +2347,7 @@ function initVariants(p,onColor){
   V.forEach(v=>(v.sizes||[]).forEach(s=>{if(!all.includes(s.size))all.push(s.size)}));
   all.sort(sizeCmp);
   const vstock=v=>(v.sizes&&v.sizes.length)?v.sizes.reduce((a,s)=>a+s.stock,0):(+v.stock||0);
-  let ci=Math.max(0,V.findIndex(v=>vstock(v)>0)),sz='';
+  let ci=Math.max(0,V.findIndex(v=>vstock(v)>0)),sz='',picked=false;
   function draw(){
     const v=V[ci],has=all.length>0&&(v.sizes||[]).length>0;
     const avail=s=>{const f=(v.sizes||[]).find(q=>q.size===s);return f?f.stock:0};
@@ -2358,12 +2360,12 @@ function initVariants(p,onColor){
         shown.map(s=>{const n=avail(s);return '<button type="button" class="pd-sz'+(n<=0?' oos':'')+(s===sz?' on':'')+'" data-vs="'+esc(s)+'"'+(n<=0?' title="Bu rəngdə yoxdur"':'')+'>'+esc(s)+'<small>'+(n>0?n+' ədəd':'yoxdur')+'</small></button>'}).join('')+'</div></div>':'');
     const n=has?(sz?avail(sz):vstock(v)):vstock(v),st=$('#pdStock');
     if(st){st.className='pd-stock'+(n>0?'':' out');st.textContent=n>0?'Stokda var • '+n+' ədəd':'Stokda yoxdur'}
-    const msg=encodeURIComponent('Salam, ELFA-da "'+p.name+'" məhsulu ilə maraqlanıram. Rəng: '+v.color+(sz?', Ölçü: '+sz:'')+'.');
+    const msg=waMsg(p,picked||sz?v.color:'',sz);
     $$('[data-wa]').forEach(a=>{a.href=a.dataset.wa+'?text='+msg});
   }
   box.onclick=e=>{
     const c=e.target.closest('[data-vc]');
-    if(c){ci=+c.dataset.vc;draw();return}
+    if(c){ci=+c.dataset.vc;picked=true;draw();return}
     const s=e.target.closest('[data-vs]');
     if(!s)return;
     if(s.classList.contains('oos')){toast('Bu rəngdə '+s.dataset.vs+' ölçüsü yoxdur');return}
@@ -2392,7 +2394,7 @@ function initPlain(p){
     const cur=sz?find(sz):null,st=$('#pdStock');
     if(st&&cur&&cur.n!==null){st.className='pd-stock'+(cur.n>0?'':' out');st.textContent=cur.n>0?'Stokda var • '+cur.n+' ədəd':'Stokda yoxdur'}
     else if(st){const t=+p.stock>0;st.className='pd-stock'+(t?'':' out');st.textContent=t?'Stokda var • '+p.stock+' ədəd':'Stokda yoxdur'}
-    const msg=encodeURIComponent('Salam, ELFA-da "'+p.name+'" məhsulu ilə maraqlanıram.'+(cols.length?' Rəng: '+cols.join(', ')+'.':'')+(sz?' Ölçü: '+sz+'.':''));
+    const msg=waMsg(p,'',sz);
     $$('[data-wa]').forEach(a=>{a.href=a.dataset.wa+'?text='+msg});
   }
   box.onclick=e=>{
@@ -2513,7 +2515,7 @@ function crumbs(p){
   return '<nav class="crumbs" aria-label="Yol"><a data-home-crumb>Ana səhifə</a>'+parts.map(x=>'<i>›</i>'+x).join('')+'</nav>';
 }
 function stickyBar(p){
-  const msg=encodeURIComponent('Salam, ELFA-da "'+p.name+'" məhsulu ilə maraqlanıram.');
+  const msg=waMsg(p);
   const wa=safeUrl(p.store_whatsapp_url);
   const main=wa?'<a class="pb-main" data-wa="'+esc(wa)+'" href="'+esc(wa)+'?text='+msg+'" target="_blank" rel="noopener noreferrer">'+ICON_WA+'<span>Satıcıya yaz</span></a>':'';
   const tel=p.store_phone?'<a class="pb-tel" href="'+esc(telHref(p.store_phone))+'" aria-label="Zəng et">'+ICON_PHONE+'</a>':'';
