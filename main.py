@@ -255,6 +255,14 @@ SCHEMA_SQL = [
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
     )""",
+    # müştərinin "Satıcıya yaz" / zəng düymələrinə basması (yalnız admin görür)
+    """CREATE TABLE IF NOT EXISTS contact_clicks (
+        seller_id BIGINT NOT NULL,
+        kind TEXT NOT NULL,
+        visitor TEXT NOT NULL,
+        at DOUBLE PRECISION NOT NULL
+    )""",
+    "CREATE INDEX IF NOT EXISTS contact_clicks_seller ON contact_clicks (seller_id, visitor, at)",
     """CREATE TABLE IF NOT EXISTS auth_fails (
         k TEXT NOT NULL,
         at DOUBLE PRECISION NOT NULL
@@ -265,7 +273,7 @@ SCHEMA_SQL = [
 APP_TABLES = (
     "sellers", "sessions", "products", "images", "category_cover",
     "customers", "customer_sessions", "customer_favorites", "email_codes",
-    "site_settings", "auth_fails",
+    "site_settings", "auth_fails", "contact_clicks",
 )
 
 
@@ -2012,6 +2020,35 @@ def public_store(sid: int):
 # ---------------------------------------------------------------
 # Admin
 # ---------------------------------------------------------------
+class ClickIn(BaseModel):
+    seller_id: int = Field(ge=1, le=2**62)
+    kind: str = Field(max_length=10)
+
+
+@app.post("/api/click")
+def contact_click(data: ClickIn, request: Request):
+    """Eyni adam eyni mağaza üçün gündə bir dəfə sayılır. IP açıq saxlanmır."""
+    if data.kind not in ("whatsapp", "call"):
+        raise HTTPException(400, "Növ düzgün deyil")
+    visitor = sha("click:" + client_ip(request))
+    t = time.time()
+    with db() as con:
+        con.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (visitor,))
+        if not con.execute(
+            "SELECT 1 FROM sellers WHERE id = ? AND status = 'approved'", (data.seller_id,)
+        ).fetchone():
+            return {"ok": True}
+        if not con.execute(
+            "SELECT 1 FROM contact_clicks WHERE seller_id = ? AND visitor = ? AND kind = ? AND at > ?",
+            (data.seller_id, visitor, data.kind, t - 86400),
+        ).fetchone():
+            con.execute(
+                "INSERT INTO contact_clicks (seller_id, kind, visitor, at) VALUES (?, ?, ?, ?)",
+                (data.seller_id, data.kind, visitor, t),
+            )
+    return {"ok": True}
+
+
 @app.get("/api/admin/sellers", dependencies=[Depends(require_admin)])
 def admin_sellers(status: Optional[str] = None):
     query = """
@@ -2020,7 +2057,14 @@ def admin_sellers(status: Optional[str] = None):
                tiktok, status, created_at, home_slots, home_all,
                (SELECT COUNT(*) FROM products p WHERE p.seller_id = sellers.id) AS product_count,
                (SELECT COUNT(*) FROM products p
-                WHERE p.seller_id = sellers.id AND p.on_home = 1) AS home_used
+                WHERE p.seller_id = sellers.id AND p.on_home = 1) AS home_used,
+               (SELECT COUNT(*) FROM contact_clicks c
+                WHERE c.seller_id = sellers.id AND c.kind = 'whatsapp') AS wa_clicks,
+               (SELECT COUNT(*) FROM contact_clicks c
+                WHERE c.seller_id = sellers.id AND c.kind = 'call') AS call_clicks,
+               (SELECT COUNT(*) FROM contact_clicks c
+                WHERE c.seller_id = sellers.id
+                  AND c.at > EXTRACT(EPOCH FROM now()) - 2592000) AS month_clicks
         FROM sellers
     """
     args = ()
