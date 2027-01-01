@@ -461,6 +461,7 @@ input:disabled{background:#F2EBD6;color:#6b665c;cursor:not-allowed}
               </div>
             </div>
             <div class="f"><label for="prAbout">Mağaza haqqında</label><textarea id="prAbout" maxlength="500" placeholder="Mağazanız haqqında qısa məlumat..."></textarea></div>
+            <label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;cursor:pointer"><input type="checkbox" id="prDlv" style="width:20px;height:20px;flex:none;margin:0;accent-color:#434B27"><span>🚚 Çatdırılma xidmətim var <small style="display:block;opacity:.7">İşarələsəniz, mağazanızda və məhsullarınızda “Çatdırılma var” yazılacaq</small></span></label>
             <button class="btn fit" id="saveProf">Profili yadda saxla</button>
           </div>
         </div>
@@ -1430,6 +1431,7 @@ function fillProfile(r){
   $('#prCity').value=r.city||'';
   $('#prIg').value=r.instagram||'';$('#prTk').value=r.tiktok||'';
   $('#prAddr').value=r.address||'';$('#prAbout').value=r.about||'';
+  $('#prDlv').checked=!!r.delivery;
 }
 $('#lgFile').addEventListener('change',()=>{
   const f=$('#lgFile').files[0],prev=$('#lgPrev');
@@ -1445,7 +1447,7 @@ $('#saveProf').onclick=async()=>{
     const body={
       whatsapp:wa?'+994'+wa:'',city:$('#prCity').value.trim(),
       instagram:$('#prIg').value.trim(),tiktok:$('#prTk').value.trim(),
-      address:$('#prAddr').value.trim(),about:$('#prAbout').value.trim()
+      address:$('#prAddr').value.trim(),about:$('#prAbout').value.trim(),delivery:$('#prDlv').checked
     };
     const f=$('#lgFile').files[0];
     if(f){btn.textContent='Loqo yüklənir...';body.logo_url=await uploadImageSmart(f)}

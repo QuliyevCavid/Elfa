@@ -72,6 +72,7 @@ SELLER_NEW_COLUMNS = [
     ("address", "TEXT NOT NULL DEFAULT ''"),
     ("home_slots", "INTEGER NOT NULL DEFAULT 0"),
     ("home_all", "INTEGER NOT NULL DEFAULT 0"),
+    ("delivery", "INTEGER NOT NULL DEFAULT 0"),
 ]
 PRODUCT_NEW_COLUMNS = [
     ("on_home", "INTEGER NOT NULL DEFAULT 0"),
@@ -558,6 +559,7 @@ class ProfileIn(BaseModel):
     whatsapp: Optional[str] = Field(default=None, max_length=30)
     instagram: Optional[str] = Field(default=None, max_length=200)
     tiktok: Optional[str] = Field(default=None, max_length=200)
+    delivery: Optional[bool] = None
 
 
 class StatusIn(BaseModel):
@@ -1283,6 +1285,7 @@ def seller_private(s: Row, used: int = 0) -> dict:
         "whatsapp": s["whatsapp"],
         "instagram": s["instagram"],
         "tiktok": s["tiktok"],
+        "delivery": bool(s["delivery"]),
     }
 
 
@@ -1299,6 +1302,9 @@ def update_profile(data: ProfileIn, s: Row = Depends(current_seller)):
     upd = {}
     for key, value in raw.items():
         if value is None:
+            continue
+        if key == "delivery":
+            upd[key] = int(value)
             continue
         value = value.strip()
         if key == "logo_url":
@@ -1537,6 +1543,7 @@ def public_product_dict(r: Row) -> dict:
     data["store_category"] = r["store_category"]
     data["store_logo_url"] = r["store_logo"]
     data["store_phone"] = r["store_phone"]
+    data["store_delivery"] = bool(r["store_delivery"])
     # Mağazanın WhatsApp nömrəsi yoxdursa, telefon nömrəsi ilə WhatsApp linki düzəlir
     data["store_whatsapp_url"] = wa_url(r["store_whatsapp"] or r["store_phone"])
     return data
@@ -1556,6 +1563,7 @@ def public_store_dict(s: Row, product_count: Optional[int] = None) -> dict:
         "whatsapp_url": wa_url(s["whatsapp"] or s["phone"]),
         "instagram_url": instagram_url(s["instagram"]),
         "tiktok_url": tiktok_url(s["tiktok"]),
+        "delivery": bool(s["delivery"]),
     }
     if product_count is not None:
         data["product_count"] = product_count
@@ -1662,7 +1670,8 @@ def approved_rows(con, store_id: Optional[int] = None, product_id: Optional[int]
                     s.city AS store_city,
                     s.phone AS store_phone,
                     s.whatsapp AS store_whatsapp,
-                    s.logo_url AS store_logo
+                    s.logo_url AS store_logo,
+                    s.delivery AS store_delivery
              FROM products p
              JOIN sellers s ON s.id = p.seller_id
              WHERE s.status = 'approved'"""
