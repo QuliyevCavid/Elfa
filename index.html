@@ -681,6 +681,20 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
  html[lang=ru] .hero .hero-btns .pill,html[lang=en] .hero .hero-btns .pill{padding:13px 18px;font-size:12px}
  html[lang=ru] .hero-chips,html[lang=en] .hero-chips{margin-top:18px;gap:8px}
 }
+/* kompüter: hero yazıları kiçik */
+@media(min-width:1001px){
+ .hero{min-height:clamp(340px,29vw,420px)}
+ .hero .hero-art{width:auto;height:100%;max-width:50%;aspect-ratio:708/600}
+ .hero .hero-content{padding-top:30px;padding-bottom:30px}
+ .hero .hero-content h1{font-size:clamp(32px,3.5vw,50px);margin-bottom:14px}
+ .hero .eyebrow{font-size:10px;padding:6px 13px;margin-bottom:14px}
+ .hero .hero-content p{font-size:14px}
+ .hero .hero-content .hero-btns{margin-top:20px;gap:10px}
+ .hero .hero-content .hero-btns .pill{padding:11px 22px;font-size:12px}
+ .hero .hero-content .hero-chips{margin-top:18px}
+ .hero .hero-chips span{font-size:10px;padding:7px 12px}
+ html[lang=ru] .hero .hero-content h1,html[lang=en] .hero .hero-content h1{font-size:clamp(30px,3.1vw,44px)}
+}
 </style>
 
 <!-- ============================================================
