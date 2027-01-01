@@ -2,18 +2,8 @@
 <html lang="az">
 <head>
 <meta charset="UTF-8">
-<!-- dil EN/RU seçilibsə, tərcümə hazır olana qədər AZ mətni görünməsin -->
-<script>(function(){try{
-var l=null;try{l=localStorage.getItem('elfa_lang')}catch(e){}
-if(!l){var m=document.cookie.match(/(?:^|;\s*)googtrans=\/az\/(en|ru)/);l=m&&m[1]}
-if(l!=='en'&&l!=='ru')return;
-var h=document.documentElement,done=0,st=document.createElement('style');
-st.textContent='html.elfa-wait{background:#F7F0DF}html.elfa-wait body{opacity:0!important}';
-document.head.appendChild(st);h.classList.add('elfa-wait');
-function show(){if(done)return;done=1;h.classList.remove('elfa-wait')}
-new MutationObserver(function(x,o){if(/\btranslated-/.test(h.className)){o.disconnect();setTimeout(show,500)}}).observe(h,{attributes:true,attributeFilter:['class']});
-setTimeout(show,4000);
-}catch(e){}})();</script>
+<!-- RU/EN: öz tərcüməmiz, səhifə çəkilməzdən əvvəl -->
+<script src="/i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#434B27">
 <script src="/splash.js"></script>

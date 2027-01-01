@@ -2181,6 +2181,11 @@ def lang_js():
     return asset("lang.js", "application/javascript", {"Cache-Control": "no-cache"})
 
 
+@app.get("/i18n.js", include_in_schema=False)
+def i18n_js():
+    return asset("i18n.js", "application/javascript", {"Cache-Control": "no-cache"})
+
+
 @app.get("/splash.js", include_in_schema=False)
 def splash_js():
     return asset("splash.js", "application/javascript", {"Cache-Control": "no-cache"})
