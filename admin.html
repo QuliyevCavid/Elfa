@@ -194,7 +194,9 @@ main.wrap{position:relative;z-index:1;padding-bottom:60px}
  body #elfaLang .elb svg{width:16px!important;height:16px!important;stroke:#1C1C1C!important}
  body #elfaLang .elb{background:#fff!important;height:35px!important;padding:0 15px!important;gap:9px!important;border-color:#E6E2D5!important;color:#1C1C1C!important}
 }
-.datebar{background:#FFF9EA;border:1px solid #EBCB7C;border-radius:16px;padding:14px;margin-bottom:16px;max-width:560px}
+.datewrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),560px));gap:16px;align-items:start;margin-bottom:16px}
+.datebar{background:#FFF9EA;border:1px solid #EBCB7C;border-radius:16px;padding:14px;min-width:0}
+.datebar h4{height:43px;display:flex;align-items:center;margin:0 0 12px;font-size:15px;color:#2F370F}
 .datebar select{margin-bottom:12px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days button{position:relative;min-height:42px;border-radius:10px;border:1px solid #E4DCC0;background:#fff;color:#2F370F;font:inherit;font-weight:700;cursor:pointer}
@@ -259,7 +261,7 @@ main.wrap{position:relative;z-index:1;padding-bottom:60px}
     <button class="stat" data-status="approved"><b id="countApproved">0</b><span>Təsdiqlənib</span></button>
     <button class="stat" data-status="rejected"><b id="countRejected">0</b><span>Rədd edilib</span></button>
    </div>
-   <div id="dateBar" class="datebar hide"><select id="dateMonth" aria-label="Ay"></select><div id="dateDays" class="days"></div><p id="dateInfo"></p></div>
+   <div id="dateBar" class="datewrap hide"><div class="datebar"><select id="dateMonth" aria-label="Ay"></select><div id="dateDays" class="days"></div><p id="dateInfo"></p></div><div class="datebar"><h4>Bütün aylar üzrə gün</h4><div id="anyDays" class="days"></div><p id="anyInfo"></p></div></div>
    <div class="tools">
     <input id="sellerSearch" placeholder="Mağaza, sahib, telefon və ya e-poçt axtar">
     <select id="categoryFilter"><option value="">Bütün kateqoriyalar</option></select>
@@ -312,7 +314,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const AZ={'ə':'e','ö':'o','ü':'u','ş':'s','ç':'c','ğ':'g','ı':'i','İ':'i','I':'i'};
 const fold=s=>String(s??'').replace(/[əöüşçğıİI]/gi,c=>AZ[c]||AZ[c.toLowerCase()]||c).toLowerCase();
 
-const state={token:sessionStorage.getItem('elfa_adm')||'',sellers:[],products:[],status:'',tab:'sellers',month:'',day:0};
+const state={token:sessionStorage.getItem('elfa_adm')||'',sellers:[],products:[],status:'',tab:'sellers',month:'',day:0,anyDay:0};
 let toastTimer;
 
 function toast(message){
@@ -465,16 +467,23 @@ function renderDates(){
  const keys=[...new Set([monthKey(new Date()),...state.sellers.map(s=>new Date(s.created_at||'')).filter(d=>!Number.isNaN(d.getTime())).map(monthKey)])].sort().reverse();
  $('#dateMonth').innerHTML=keys.map(k=>'<option value="'+k+'">'+MONTHS[+k.slice(5)-1]+' '+k.slice(0,4)+'</option>').join('');
  $('#dateMonth').value=state.month;
- const count={};
- state.sellers.forEach(s=>{const d=new Date(s.created_at||'');if(!Number.isNaN(d.getTime())&&monthKey(d)===state.month)count[d.getDate()]=(count[d.getDate()]||0)+1});
+ const dates=state.sellers.map(s=>new Date(s.created_at||'')).filter(d=>!Number.isNaN(d.getTime()));
+ const tally=list=>list.reduce((c,d)=>{c[d.getDate()]=(c[d.getDate()]||0)+1;return c},{});
+ const grid=(len,count,on)=>Array.from({length:len},(_,i)=>i+1).map(n=>'<button type="button" class="'+(count[n]?'has':'')+(on===n?' on':'')+'" data-day="'+n+'">'+n+(count[n]?'<small>'+count[n]+'<span> mağaza</span></small>':'')+'</button>').join('');
+ const count=tally(dates.filter(d=>monthKey(d)===state.month)),all=tally(dates);
  const [y,m]=state.month.split('-').map(Number);
- $('#dateDays').innerHTML=Array.from({length:new Date(y,m,0).getDate()},(_,i)=>i+1).map(n=>'<button type="button" class="'+(count[n]?'has':'')+(state.day===n?' on':'')+'" data-day="'+n+'">'+n+(count[n]?'<small>'+count[n]+'<span> mağaza</span></small>':'')+'</button>').join('');
+ $('#dateDays').innerHTML=grid(new Date(y,m,0).getDate(),count,state.day);
+ $('#anyDays').innerHTML=grid(31,all,state.anyDay);
  const total=Object.values(count).reduce((a,b)=>a+b,0);
  $('#dateInfo').textContent=state.day?state.day+' '+MONTHS[m-1]+': '+(count[state.day]||0)+' mağaza açılıb':MONTHS[m-1]+' ayında: '+total+' mağaza açılıb';
+ $('#anyInfo').textContent=state.anyDay?'Bütün aylarda, gün '+state.anyDay+': '+(all[state.anyDay]||0)+' mağaza açılıb':'Günü seçin';
 }
+/* alt təqvimdə gün seçilibsə ay və il nəzərə alınmır */
 function inDate(s){
  const d=new Date(s.created_at||'');
- return !Number.isNaN(d.getTime())&&monthKey(d)===state.month&&(!state.day||d.getDate()===state.day);
+ if(Number.isNaN(d.getTime()))return false;
+ if(state.anyDay)return d.getDate()===state.anyDay;
+ return monthKey(d)===state.month&&(!state.day||d.getDate()===state.day);
 }
 function renderSellers(){
  const byDate=state.tab==='dates';
@@ -635,8 +644,9 @@ function setTab(t){
  if(t==='socials'&&state.token)loadSocials();
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-$('#dateMonth').addEventListener('change',e=>{state.month=e.target.value;state.day=0;renderSellers()});
-$('#dateDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const n=+b.dataset.day;state.day=state.day===n?0:n;renderSellers()});
+$('#dateMonth').addEventListener('change',e=>{state.month=e.target.value;state.day=0;state.anyDay=0;renderSellers()});
+$('#dateDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const n=+b.dataset.day;state.day=state.day===n?0:n;state.anyDay=0;renderSellers()});
+$('#anyDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const n=+b.dataset.day;state.anyDay=state.anyDay===n?0:n;state.day=0;renderSellers()});
 ['sellerSearch','categoryFilter','sellerSort'].forEach(id=>$('#'+id).addEventListener(id==='sellerSearch'?'input':'change',renderSellers));
 ['productSearch','productStoreFilter','productSort'].forEach(id=>$('#'+id).addEventListener(id==='productSearch'?'input':'change',renderProducts));
 $('#sellerList').addEventListener('click',e=>{
