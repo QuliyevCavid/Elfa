@@ -2202,7 +2202,7 @@ async function loadHome(){
 
 /* ---------- başlanğıc ---------- */
 /* ---------- sıralama menyusu ---------- */
-const SORTS=[['','Tövsiyə olunan sıralama'],['price_asc','Ən aşağı qiymət'],['price_desc','Ən yüksək qiymət'],['newest','Ən yenilər'],['discount','Ən böyük endirim']];
+const SORTS=[['','Tövsiyə olunan sıralama'],['price_asc','Ən aşağı qiymət'],['price_desc','Ən yüksək qiymət'],['newest','Ən yenilər'],['discount','Ən böyük endirim'],['rating','Ən yüksək reytinq']];
 const ICON_CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function renderSort(){
   const cur=SORTS.find(x=>x[0]===SORT)||SORTS[0];

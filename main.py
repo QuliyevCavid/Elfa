@@ -1933,6 +1933,9 @@ def public_products(
     elif sort == "newest":
         # Ən yenilər: mağazaların əlavə etdiyi vaxta görə təzədən köhnəyə
         result.sort(key=lambda r: (r["created_at"] or "", r["id"]), reverse=True)
+    elif sort == "rating":
+        # Ən yüksək reytinq: orta ulduz, bərabərdirsə səsi çox olan əvvəl
+        result.sort(key=lambda r: (r["stock"] <= 0, -float(r["rating"] or 0), -r["rating_count"]))
     elif sort == "discount":
         def _disc(r):
             return (r["old_price"] - r["price"]) / r["old_price"] if r["old_price"] and r["old_price"] > r["price"] else 0

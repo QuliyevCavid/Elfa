@@ -300,6 +300,7 @@ Bəzi məhsullar yüklənmədi (şəbəkə xətası). Bir az sonra yenidən aç�
 Ən yüksək qiymət|Highest price|Сначала дорогие
 Ən yenilər|Newest|Сначала новые
 Ən böyük endirim|Biggest discount|Наибольшая скидка
+Ən yüksək reytinq|Top rated|Высокий рейтинг
 Bu kateqoriyadan seçilmişlər|Picks from this category|Избранное из этой категории
 Bu mağazanın digər məhsulları|More from this store|Другие товары магазина
 Bütün məhsullara bax|View all products|Все товары
