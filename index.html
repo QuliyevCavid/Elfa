@@ -590,6 +590,15 @@ input:not([type=checkbox]):not([type=radio]){-webkit-appearance:none;appearance:
 .dlv{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;font-weight:600;line-height:1.3;color:#434B27}
 .dlv svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tile-body .dlv{color:inherit}.store .dlv{justify-content:center}
+.rt{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;font-weight:700}
+.rt i{font-style:normal;color:#E0AD3C;font-size:15px}.rt span{font-weight:500;opacity:.7}
+#pdRating .rt{font-size:14px;margin:0 0 8px}
+.rate{margin:14px 0;padding:12px 14px;border:1px solid #E4DCC0;border-radius:14px}
+.rate b{font-size:13px}
+.rate .stars{display:flex;gap:4px;margin-top:4px}
+.rate .stars button{border:0;background:none;padding:2px 4px;font-size:30px;line-height:1;color:#D8D0B8;cursor:pointer}
+.rate .stars button.on{color:#E0AD3C}
+.rate a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;text-decoration:underline;color:#434B27}
 #sv .sv-h{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
 @media(max-width:800px){
  .ov.sheet{top:var(--sheet-top,96px);bottom:calc(61px + env(safe-area-inset-bottom));z-index:29;padding:0 14px;align-items:stretch}
@@ -1262,6 +1271,24 @@ document.addEventListener('click',e=>{
   const body=JSON.stringify({seller_id:+a.dataset.sid,kind:a.href.startsWith('tel:')?'call':'whatsapp'});
   fetch('/api/click',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
 },true);
+/* ulduz qiyməti: orta bal hamıya görünür, qiyməti yalnız qeydiyyatlı müştəri verir */
+const ratingLine=p=>p.rating_count>0?'<div class="rt"><i>★</i> '+esc((+p.rating).toFixed(1))+' <span>('+esc(p.rating_count)+')</span></div>':'';
+const rateBox=p=>'<div class="rate" id="rateBox"><b>Bu məhsulu qiymətləndirin</b><div class="stars">'+[1,2,3,4,5].map(n=>'<button type="button" data-star="'+n+'" aria-label="'+n+' ulduz">★</button>').join('')+'</div>'+(custTok()?'':'<a href="/customer.html">Qiymət vermək üçün daxil olun</a>')+'</div>';
+function initRating(p){
+  const box=$('#rateBox');if(!box)return;
+  const paint=n=>box.querySelectorAll('[data-star]').forEach(b=>b.classList.toggle('on',+b.dataset.star<=n));
+  if(custTok())custApi('/api/customer/ratings/'+p.id).then(r=>paint(r.stars)).catch(()=>{});
+  box.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-star]');if(!b)return;
+    if(!custTok()){location.href='/customer.html';return}
+    try{
+      const r=await custApi('/api/customer/ratings/'+p.id,'PUT',{stars:+b.dataset.star});
+      paint(r.stars);p.rating=r.rating;p.rating_count=r.rating_count;
+      $('#pdRating').innerHTML=ratingLine(p);
+      toast('Qiymətiniz yadda saxlandı');
+    }catch(err){toast('Qiymət göndərilmədi, yenidən daxil olun')}
+  });
+}
 function cardHtml(p){
   const fav=favs.includes(String(p.id));
   const wa=safeUrl(p.store_whatsapp_url);
@@ -1272,7 +1299,7 @@ function cardHtml(p){
   const out=(disc(p)?'<span class="dbadge">-'+disc(p)+'%</span>':'')+(p.stock<=0?'<span class="sbadge">Stokda yoxdur</span>':(p.stock<=3?'<span class="sbadge low">Son '+esc(p.stock)+' ədəd</span>':(p.on_home?'<span class="sbadge pick">★ Seçilmiş</span>':'')));
   return '<article class="pcard" data-pid="'+esc(p.id)+'">'+photoHtml(p,!!safeVideo(p.video_url)).replace('</div>',out+'</div>')+
     '<button class="heart'+(fav?' on':'')+'" data-heart="'+esc(p.id)+'" aria-label="Sevimlilər">'+(fav?'♥':'♡')+'</button>'+
-    '<div class="pinfo"><div class="pname">'+esc(p.name)+'</div><div class="psub">'+esc(sub)+'</div>'+dlv(p.store_delivery)+dotsHtml(p)+'<div class="prow">'+priceBox(p)+contact+'</div></div></article>';
+    '<div class="pinfo"><div class="pname">'+esc(p.name)+'</div><div class="psub">'+esc(sub)+'</div>'+dlv(p.store_delivery)+ratingLine(p)+dotsHtml(p)+'<div class="prow">'+priceBox(p)+contact+'</div></div></article>';
 }
 async function loadProducts(reset){
   if(!inResults()){applyMode();return}
@@ -1999,15 +2026,18 @@ function productView(id){
       '<div class="pdp">'+crumbs(p)+'<div class="pd"><div class="pd-gal"><div class="pd-main"><div class="pd-stage" id="pdStage"></div>'+nav+'</div><div id="pdThumbs"></div></div>'+
       '<div class="pd-info">'+
         '<div class="pd-title"><h2>'+nameHtml(p)+'</h2></div>'+
+        '<div id="pdRating">'+ratingLine(p)+'</div>'+
         '<div class="pd-price'+(disc(p)?' sale':'')+'">'+money(p.price)+(disc(p)?'<s class="oldp big">'+money(p.old_price)+'</s><span class="dpill">-'+disc(p)+'%</span>':'')+'</div>'+
         '<span class="pd-stock'+(inStock?'':' out')+'" id="pdStock">'+(inStock?'Stokda var • '+esc(p.stock)+' ədəd':'Stokda yoxdur')+'</span>'+((hasVar||hasSzStock||p.color||(p.sizes||[]).length)?'<div class="pd-var" id="pdVar"></div>':'')+
         (p.description?'<p class="pd-desc">'+esc(p.description)+'</p>':'')+
         (rows.length?'<div class="pd-specs">'+rows.map(r=>'<div class="pd-spec"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div>':'')+
         '<div class="pd-store" data-store="'+esc(p.store_id)+'">'+storeAv(p)+'<div><b>'+esc(p.store_name)+'</b><small>'+esc(p.store_city||'Mağazaya bax')+'</small>'+dlv(p.store_delivery)+'</div><i>›</i></div>'+
+        rateBox(p)+
         '<div class="pd-cta">'+contactHtml(p)+'<button class="btn out'+(fav?' on':'')+'" id="favInDetail">'+favLabel(fav)+'</button><button class="btn out" type="button" data-share="p:'+esc(p.id)+'">'+ICON_SHARE+'<span>Paylaş</span></button></div>'+
       '</div></div><div id="pdMore"></div></div>'+stickyBar(p)+PFOOT(),
       bind(){
         loadMoreLikeThis(p);
+        initRating(p);
         let i=0;
         const stage=$('#pdStage');
         const drawThumbs=()=>{

@@ -9,6 +9,10 @@
   var T = `
 ELFA — Alış-verişin yeni üzü|ELFA — A new way to shop|ELFA — новый формат покупок
 ELFA-DA YENİ MƏHSULLARI KƏŞF ET · SEÇ VƏ SATICI İLƏ BİRBAŞA ƏLAQƏ SAXLA|DISCOVER NEW PRODUCTS ON ELFA · CHOOSE AND CONTACT THE SELLER DIRECTLY|ОТКРОЙТЕ НОВЫЕ ТОВАРЫ В ELFA · ВЫБИРАЙТЕ И СВЯЗЫВАЙТЕСЬ С ПРОДАВЦОМ НАПРЯМУЮ
+Bu məhsulu qiymətləndirin|Rate this product|Оцените этот товар
+Qiymət vermək üçün daxil olun|Sign in to rate|Войдите, чтобы оценить
+Qiymətiniz yadda saxlandı|Your rating is saved|Ваша оценка сохранена
+Qiymət göndərilmədi, yenidən daxil olun|Rating not sent, please sign in again|Оценка не отправлена, войдите снова
 Çatdırılma var|Delivery available|Есть доставка
 Məhsul, marka və ya mağaza axtar...|Search products, brands or stores...|Поиск товара, бренда или магазина...
 Axtar|Search|Поиск

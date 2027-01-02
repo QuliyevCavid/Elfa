@@ -244,6 +244,15 @@ SCHEMA_SQL = [
         created_at TEXT NOT NULL,
         PRIMARY KEY (customer_id, product_id)
     )""",
+    # qeydiyyatlı müştərinin məhsula verdiyi 1-5 ulduz (hər müştəri bir məhsula bir qiymət)
+    """CREATE TABLE IF NOT EXISTS product_ratings (
+        customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (customer_id, product_id)
+    )""",
+    "CREATE INDEX IF NOT EXISTS product_ratings_product ON product_ratings (product_id)",
     """CREATE TABLE IF NOT EXISTS email_codes (
         email TEXT PRIMARY KEY,
         code_hash TEXT NOT NULL,
@@ -273,7 +282,7 @@ SCHEMA_SQL = [
 APP_TABLES = (
     "sellers", "sessions", "products", "images", "category_cover",
     "customers", "customer_sessions", "customer_favorites", "email_codes",
-    "site_settings", "auth_fails", "contact_clicks",
+    "site_settings", "auth_fails", "contact_clicks", "product_ratings",
 )
 
 
@@ -1226,6 +1235,33 @@ def favorite_ids(con, customer_id: int) -> List[str]:
     return [str(r["product_id"]) for r in rows]
 
 
+class RatingIn(BaseModel):
+    stars: int = Field(ge=1, le=5)
+
+
+@app.get("/api/customer/ratings/{pid}")
+def customer_rating(pid: int, c: Row = Depends(current_customer)):
+    with db() as con:
+        row = con.execute(
+            "SELECT stars FROM product_ratings WHERE customer_id = ? AND product_id = ?", (c["id"], pid)
+        ).fetchone()
+    return {"stars": row["stars"] if row else 0}
+
+
+@app.put("/api/customer/ratings/{pid}")
+def customer_rate(pid: int, data: RatingIn, c: Row = Depends(current_customer)):
+    with db() as con:
+        if not approved_rows(con, product_id=pid):
+            raise HTTPException(404, "Məhsul tapılmadı")
+        con.execute(
+            """INSERT INTO product_ratings (customer_id, product_id, stars, created_at) VALUES (?, ?, ?, ?)
+               ON CONFLICT (customer_id, product_id) DO UPDATE SET stars = EXCLUDED.stars""",
+            (c["id"], pid, data.stars, now().isoformat()),
+        )
+        row = approved_rows(con, product_id=pid)[0]
+    return {"stars": data.stars, "rating": float(row["rating"] or 0), "rating_count": row["rating_count"]}
+
+
 @app.get("/api/customer/favorites")
 def customer_favorites(c: Row = Depends(current_customer)):
     with db() as con:
@@ -1552,6 +1588,8 @@ def public_product_dict(r: Row) -> dict:
     data["store_logo_url"] = r["store_logo"]
     data["store_phone"] = r["store_phone"]
     data["store_delivery"] = bool(r["store_delivery"])
+    data["rating"] = float(r["rating"] or 0)
+    data["rating_count"] = r["rating_count"]
     # Mağazanın WhatsApp nömrəsi yoxdursa, telefon nömrəsi ilə WhatsApp linki düzəlir
     data["store_whatsapp_url"] = wa_url(r["store_whatsapp"] or r["store_phone"])
     return data
@@ -1679,7 +1717,9 @@ def approved_rows(con, store_id: Optional[int] = None, product_id: Optional[int]
                     s.phone AS store_phone,
                     s.whatsapp AS store_whatsapp,
                     s.logo_url AS store_logo,
-                    s.delivery AS store_delivery
+                    s.delivery AS store_delivery,
+                    (SELECT ROUND(AVG(r.stars), 1) FROM product_ratings r WHERE r.product_id = p.id) AS rating,
+                    (SELECT COUNT(*) FROM product_ratings r WHERE r.product_id = p.id) AS rating_count
              FROM products p
              JOIN sellers s ON s.id = p.seller_id
              WHERE s.status = 'approved'"""
